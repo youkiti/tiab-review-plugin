@@ -115,3 +115,5 @@
     padding: 24px;
     text-align: center;
 }
+
+@import url('./styles/consent.css');

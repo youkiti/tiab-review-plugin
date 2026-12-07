@@ -720,6 +720,9 @@
                         again after signing out or revoking the permission on Google.</span>
                 </p>
 
+                <h3 id="login-data-consent"><span class="ja">ログイン前の確認</span><span class="en">Before signing in</span></h3>
+                <p><span class="ja">最初のログイン前に、メールアドレスの用途と、プロジェクトのシート・Drive フォルダ・PDF・判定記録の保存先を告知します。プライバシーポリシーを確認し、「同意して Google でログイン」を押してください。既にログイン済みでも、現在の版の同意がなければ確認画面が出ます。同意しない場合は「ログアウト」を選べます。</span><span class="en">Before your first sign-in, a notice explains how your email address is used and where project sheets, Drive folders, PDFs, and decisions are stored. Read the Privacy Policy and select “Agree and sign in with Google”. Already signed-in users are also asked if consent for the current version is missing. Select “Sign out” if you do not agree.</span></p>
+
                 <h3 id="login-create-project">
                     <span class="ja">新規プロジェクトの作成</span>
                     <span class="en">Create New Project</span>
@@ -1702,6 +1705,9 @@
                             policy when handling sensitive data.</span>
                     </p>
                 </div>
+
+                <h3 id="ai-data-consent"><span class="ja">AI へ送る前の同意</span><span class="en">Consent before sending data to AI</span></h3>
+                <p><span class="ja">一括 AI 判定（失敗分の再試行を含む）・全文の AI 判定・判定基準の最適化・ヘルプの相談で、初めて AI へ送る前に確認画面が出ます。文献のタイトル・抄録、基準・プロトコル・プロンプト、PDF の本文、相談の質問とヘルプ本文の送信、送り先の規約、Gemini API の無料枠でのデータの扱い、シートへの記録を説明します。同意しなければ送信を止めます。ローカル LLM と API キーの接続テストでは出ません。同意の版が変わると再確認します。設定画面の「AI へ送る前の同意」からいつでも取り消せます。同意の記録はログアウトしても残ります。</span><span class="en">Before the first use of bulk AI screening (including retries), full-text AI screening, criteria optimization, or help consultation, a dialog explains the titles and abstracts, criteria, protocol and prompts, PDF content, or question and help text sent to AI. It also explains provider terms, Gemini API free-tier data handling, and spreadsheet records. Declining stops sending. Local LLMs and API key connection tests are exempt. A new consent version requires confirmation again. Withdraw consent at any time under “Consent before sending data to AI” in Settings. Consent records remain after signing out.</span></p>
 
                 <h3 id="ai-limitations">
                     <span class="ja">AI 判定の検証と限界</span>
@@ -2744,6 +2750,9 @@
                     <span class="ja">設定画面（⚙️ボタン）から以下のオプションを変更できます。</span>
                     <span class="en">Access settings via the ⚙️ button to change the following options.</span>
                 </p>
+
+                <h4 id="settings-ai-consent"><span class="ja">AI へ送る前の同意</span><span class="en">Consent before sending data to AI</span></h4>
+                <p><span class="ja">拡張版では同意の状態と同意した日付を表示します。「同意を取り消す」を押すと、次に AI の機能を使うときにもう一度確認します。取り消しても、既に送った内容や判定の記録は削除されません。Web 版にはこの項目はありません。</span><span class="en">The extension shows your consent status and date. Select “Withdraw consent” to be asked again the next time you use an AI feature. Withdrawal does not delete data already sent or recorded decisions. This setting is not available in the web version.</span></p>
 
                 <h4 id="settings-auto-advance">
                     <span class="ja">判断後に自動的に次の文献に遷移する</span>

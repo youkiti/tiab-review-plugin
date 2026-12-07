@@ -10,6 +10,13 @@ For changes up to v0.54.0, see the [commit history](https://github.com/youkiti/t
 判定や数値、Methods の記述に影響した不具合は、影響した版とともに [KNOWN_ISSUES.md](KNOWN_ISSUES.md) に載せています。
 Bugs that affected decisions, numbers, or what is reported in Methods are listed with the affected versions in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+## 未リリース / Unreleased
+
+### その他の変更 / Other changes
+
+- 初回の AI 送信前と Google サインイン前に、扱うデータの告知と版付きの同意を追加しました。AI の同意は設定から取り消せます。ローカル LLM と API キーの接続テストは AI の確認の対象外です。AI 判定の結果には影響しません。
+  Added versioned consent and data notices before the first AI submission and Google sign-in. AI consent can be withdrawn in Settings. Local LLMs and API key connection tests are exempt from the AI notice. AI screening results are unaffected.
+
 ## v0.59.0（2026-11-13）
 
 ### AI 判定に影響する変更 / Changes that affect AI screening

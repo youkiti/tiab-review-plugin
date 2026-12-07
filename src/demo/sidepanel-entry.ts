@@ -17,6 +17,7 @@ import { installDemoFetchMock } from './fetch-mock';
 import { seedDemoStore } from './seed';
 import { resolveDemoProfile, resolveBenchOptions } from './profile';
 import { DEMO_SPREADSHEET_ID, DEMO_SPREADSHEET_TITLE, DEMO_SEED_TIMESTAMP } from './constants';
+import { SIGN_IN_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_VERSION } from '../lib/sign-in-data-consent';
 
 installDemoFetchMock();
 seedDemoStore(resolveDemoProfile(), resolveBenchOptions());
@@ -26,6 +27,7 @@ seedDemoStore(resolveDemoProfile(), resolveBenchOptions());
 // Drive API モックの files.list とこのローカル一覧をマージするため、
 // 片方が欠けてももう片方で一覧に出るようにする保険も兼ねる）。
 void chrome.storage.local.set({
+    [SIGN_IN_DATA_CONSENT_STORAGE_KEY]: { version: SIGN_IN_DATA_CONSENT_VERSION, acceptedAt: new Date().toISOString() },
     localRecentSheets: [
         { id: DEMO_SPREADSHEET_ID, name: DEMO_SPREADSHEET_TITLE, lastUsedAt: DEMO_SEED_TIMESTAMP },
     ],

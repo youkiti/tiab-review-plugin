@@ -1,4 +1,5 @@
 // ヘルプの相談の小窓（拡張版のサイドパネルだけ）。「?」の吹き出しから遅延チャンク help-consult として読む。
+import { ensureAiDataConsent } from '../../../ui/ai-data-consent-dialog';
 import { t } from '../../../../lib/i18n';
 import { platform } from '../../../../platform';
 import { state } from '../../../state';
@@ -165,14 +166,22 @@ export function openHelpConsult(topicId: GuideTopicId, tours: {
     async function askAi(): Promise<void> {
         refresh();
         if (ask.disabled || !provider) return;
+        const consentProvider = provider;
+        if (!(await ensureAiDataConsent(consentProvider))) {
+            result.textContent = t('llmExt_aiConsent_declined');
+            return;
+        }
+        if (closed) return;
+        refresh();
+        if (ask.disabled) return;
         const active = new AbortController();
         controller = active;
-        usedProvider = provider;
+        usedProvider = consentProvider;
         answer = undefined;
         errorKind = undefined;
         result.replaceChildren();
         refresh();
-        const response = await consultHelp({ question: question.value, lang, sections, providerId: provider, signal: active.signal });
+        const response = await consultHelp({ question: question.value, lang, sections, providerId: consentProvider, signal: active.signal });
         if (closed) return;
         controller = null;
         if (response.status === 'success') {

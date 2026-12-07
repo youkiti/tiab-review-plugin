@@ -66,6 +66,10 @@ export default {
         await ctx.page.locator('#start-batch-btn').scrollIntoViewIfNeeded();
         await hoverSlow(ctx.page, ctx.page.locator('#start-batch-btn'), { durationMs: 500 });
         await ctx.page.locator('#start-batch-btn').click();
+        // 初回だけ表示される送信前の確認を通す。保存済みならそのまま進む。
+        if (await ctx.page.locator('#ai-data-consent-accept').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) {
+            await ctx.page.locator('#ai-data-consent-accept').click();
+        }
         await ctx.page.locator('#batch-progress:not(.hidden)').waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
         await sleepRemainder(ctx, t4, DUR['04'] * 1000 + 500);
 

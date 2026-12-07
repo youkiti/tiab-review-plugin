@@ -55,6 +55,10 @@ export default defineScenario({
         // 基準の最適化（デモの模擬応答）
         await run.waitStep(T, 'optimize');
         await run.click('#optimize-criteria-btn', 'optimize', '「基準を最適化」');
+        // 初回だけ表示される送信前の確認を通す。保存済みならそのまま進む。
+        if (await run.page.locator('#ai-data-consent-accept').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) {
+            await run.page.locator('#ai-data-consent-accept').click();
+        }
         const afterOptimize = await run.waitStep(T, ['prompt', 'prompt-wait']);
         if (afterOptimize === 'prompt-wait') run.fail('optimize', '最適化のあとはプロンプトの手順（prompt）になること');
         await run.click('#save-criteria-btn', 'prompt', '「基準を保存」');
@@ -66,6 +70,10 @@ export default defineScenario({
         // 一括実行 → 終わると閾値の手順へ
         await run.waitStep(T, 'batch-run');
         await run.click('#start-batch-btn', 'batch-run', '「一括実行開始」');
+        // 初回だけ表示される送信前の確認を通す。保存済みならそのまま進む。
+        if (await run.page.locator('#ai-data-consent-accept').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) {
+            await run.page.locator('#ai-data-consent-accept').click();
+        }
         await run.waitStep(T, 'threshold', BATCH_TIMEOUT);
         await expectCardClearOfTarget(run, 'threshold', '#confirm-threshold-btn', '閾値の確定ボタン');
 

@@ -2,6 +2,7 @@
  * LLM基準最適化モジュール
  */
 
+import { ensureAiDataConsent } from '../../ui/ai-data-consent-dialog';
 import { dom } from './dom';
 import { state } from '../../state';
 import type { LlmCriteria } from '../../../lib/types';
@@ -70,6 +71,10 @@ export async function handleOptimizeCriteria() {
     const apiKey = await getEffectiveApiKeyForProvider(selectedProvider);
     if (!apiKey) {
         showToast(t(missingApiKeyMessageKey(selectedProvider)));
+        return;
+    }
+    if (!(await ensureAiDataConsent(selectedProvider))) {
+        showToast(t('llmExt_aiConsent_declined'));
         return;
     }
 

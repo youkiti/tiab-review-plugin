@@ -17,6 +17,7 @@
  *   allFulltextDecisions が空になり、票から導くと同じPDFを何度も課金してしまうため）
  */
 
+import { ensureAiDataConsent } from '../../ui/ai-data-consent-dialog';
 import { dom } from './dom';
 import { executeAiBatchRun } from './ai-batch-run';
 import { state } from '../../state';
@@ -573,6 +574,10 @@ async function handleStartAiBatch(): Promise<void> {
     const apiKey = await (isTypeSafe ? getEffectiveTypeSafeApiKey() : getEffectiveApiKey());
     if (!apiKey) {
         showToast(t(isTypeSafe ? 'llm_typeSafeApiKeyRequired' : 'llm_apiKeyRequired'));
+        return;
+    }
+    if (!(await ensureAiDataConsent(isTypeSafe ? 'typesafe' : 'gemini'))) {
+        showToast(t('llmExt_aiConsent_declined'));
         return;
     }
 

@@ -3,7 +3,8 @@ import { setPlatform } from '../platform';
 import { chromePlatform } from '../platform/chrome';
 setPlatform(chromePlatform);
 
-import { localizeHtml } from '../lib/i18n';
+import { SIGN_IN_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_VERSION } from '../lib/sign-in-data-consent';
+import { localizeHtml, t } from '../lib/i18n';
 
 document.addEventListener('DOMContentLoaded', () => {
     localizeHtml();
@@ -18,11 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loginBtn.addEventListener('click', async () => {
         try {
+            try {
+                await chrome.storage.local.set({
+                    [SIGN_IN_DATA_CONSENT_STORAGE_KEY]: { version: SIGN_IN_DATA_CONSENT_VERSION, acceptedAt: new Date().toISOString() },
+                });
+            } catch {
+                alert(t('signInConsent_saveFailed'));
+                return;
+            }
             // ボタンクリック起点なので interactive=true（アカウント選択画面を開く）
             const response = await chrome.runtime.sendMessage({ type: 'GET_AUTH_TOKEN', interactive: true });
             if (response.error) {
                 console.error('Auth error:', response.error);
-                const { t } = await import('../lib/i18n');
                 alert(t('auth_loginFailed', response.error));
             } else {
                 checkAuthStatus();

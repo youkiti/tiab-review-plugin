@@ -12,6 +12,7 @@ import { setPlatform } from '../platform';
 import { chromePlatform } from '../platform/chrome';
 setPlatform(chromePlatform);
 
+import { setupAiConsentSettings } from './features/ai-consent-settings';
 import { dom } from './dom';
 import { state } from './state';
 import { bootstrapCommon } from './bootstrap';
@@ -37,6 +38,7 @@ import { isImeComposing } from '../lib/ime-composition';
 document.addEventListener('DOMContentLoaded', () => {
     // ========== 共有配線 ==========
     bootstrapCommon();
+    setupAiConsentSettings();
 
     // ========== 拡張専用の依存注入 ==========
     // settings の renderCurrentReference を ML 対応版で上書き（共有版は screening のみ）

@@ -1,4 +1,71 @@
 {
+  "llmExt_aiConsent_title": {
+    "message": "AI へ送る前の確認"
+  },
+  "llmExt_aiConsent_intro": {
+    "message": "この操作では、次の内容を $1 の API へ送ります。",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "llmExt_aiConsent_itemReferences": {
+    "message": "文献のタイトルと抄録（一括 AI 判定・失敗分の再試行）"
+  },
+  "llmExt_aiConsent_itemCriteria": {
+    "message": "判定基準・プロトコルの文とプロンプト（基準の最適化と各判定）"
+  },
+  "llmExt_aiConsent_itemFulltext": {
+    "message": "全文の AI 判定では、PDF の本文（ファイルまたは抽出したテキスト）"
+  },
+  "llmExt_aiConsent_itemConsult": {
+    "message": "ヘルプの相談では、質問の文と、AI が選んだヘルプの本文"
+  },
+  "llmExt_aiConsent_providerTerms": {
+    "message": "送った内容の扱いは、送り先の API 提供者の規約に従います。"
+  },
+  "llmExt_aiConsent_geminiFree": {
+    "message": "Gemini API の無料枠では、送った内容と応答は、Google の製品・サービスと機械学習の技術の提供・改善・開発に使われ、人が読むこともあります。未公開の原稿や機密の文書には、有料の API キーを使ってください。"
+  },
+  "llmExt_aiConsent_record": {
+    "message": "AI 判定の設定と結果は、プロジェクトのスプレッドシート（LLM_Executions などのシート）に記録します。開発者のサーバーには送りません。"
+  },
+  "llmExt_aiConsent_privacyLink": {
+    "message": "プライバシーポリシー"
+  },
+  "llmExt_aiConsent_reviewLater": {
+    "message": "この確認は最初の1回だけ出ます。設定画面でいつでも同意を取り消せます。ローカル LLM と API キーの接続テストでは出ません。"
+  },
+  "llmExt_aiConsent_accept": {
+    "message": "同意して続行"
+  },
+  "llmExt_aiConsent_cancel": {
+    "message": "キャンセル"
+  },
+  "llmExt_aiConsent_declined": {
+    "message": "同意が得られなかったため、AI へ送りませんでした。"
+  },
+  "llmExt_aiConsent_settingsTitle": {
+    "message": "AI へ送る前の同意"
+  },
+  "llmExt_aiConsent_settingsAccepted": {
+    "message": "$1 に同意しました。取り消すと、次に AI の機能を使うときにもう一度確認します。",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "llmExt_aiConsent_settingsNone": {
+    "message": "まだ同意していません。AI の機能を初めて使うときに確認します。"
+  },
+  "llmExt_aiConsent_revoke": {
+    "message": "同意を取り消す"
+  },
+  "llmExt_aiConsent_revoked": {
+    "message": "AI へ送る前の同意を取り消しました。"
+  },
   "llmExt_localName": { "message": "ローカル LLM" },
   "llmExt_localCaption": { "message": "この PC の OpenAI 互換サーバーに接続します。API キーは不要です。" },
   "llmExt_localHelp": { "message": "手元の PC で動かしている LLM（Ollama・LM Studio など）を使います。「Ollama」「LM Studio」のボタンで URL が入ります。URL は localhost・127.0.0.1・[::1] に限られ、API キーは要りません。" },
@@ -120,11 +187,23 @@
   "extDescription": {
     "message": "タイトル・抄録スクリーニング支援ツール"
   },
-  "auth_loginWithGoogle": {
-    "message": "Googleアカウントでログイン"
+  "signInConsent_title": {
+    "message": "この拡張が扱うデータ"
   },
-  "auth_loginWithGoogleShort": {
-    "message": "Googleでログイン"
+  "signInConsent_body": {
+    "message": "Google アカウントのメールアドレスは、誰が判定したかの記録と、共有の相手の確認に使います。プロジェクトのスプレッドシート、Drive のフォルダ、取り込んだ PDF、判定の記録は、あなたとチームの Google Drive と Sheets に保存し、読み書きします。開発者のサーバーには送りません。AI の機能で送る内容は、使う前に別に確認します。"
+  },
+  "signInConsent_privacyLink": {
+    "message": "プライバシーポリシー"
+  },
+  "signInConsent_loginButton": {
+    "message": "同意して Google でログイン"
+  },
+  "signInConsent_accept": {
+    "message": "同意して続行"
+  },
+  "signInConsent_saveFailed": {
+    "message": "同意を記録できませんでした。もう一度お試しください。"
   },
   "auth_loginFailed": {
     "message": "ログインに失敗しました: $1",

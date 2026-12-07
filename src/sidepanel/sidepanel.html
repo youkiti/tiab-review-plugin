@@ -37,7 +37,10 @@
                 <div class="login-header">
                     <button type="button" class="btn btn-icon" data-help="login" data-i18n-title="common_help">❓</button>
                 </div>
-                <button id="login-btn" class="btn btn-primary btn-large" data-i18n="auth_loginWithGoogle">
+                <h2 data-i18n="signInConsent_title"></h2>
+                <p data-i18n="signInConsent_body"></p>
+                <p><a href="https://youkiti.github.io/tiab-review-plugin/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="signInConsent_privacyLink"></a></p>
+                <button id="login-btn" class="btn btn-primary btn-large" data-i18n="signInConsent_loginButton">
                 </button>
             </div>
 
@@ -436,6 +439,11 @@
                     </div>
                     <div id="assignment-reviewer-map" class="assignment-reviewer-map hidden" data-tour="assignment-reviewer-map"></div>
                     <button id="assignment-save-btn" class="btn btn-primary btn-small hidden" data-i18n="assignment_settingsSaveMap"></button>
+                </div>
+                <div id="ai-consent-settings-item" class="setting-item hidden">
+                    <div class="setting-title" data-i18n="llmExt_aiConsent_settingsTitle"></div>
+                    <p id="ai-consent-settings-status" class="setting-description"></p>
+                    <button id="ai-consent-revoke-btn" class="btn btn-secondary btn-small" data-i18n="llmExt_aiConsent_revoke"></button>
                 </div>
             </div>
         </section>
