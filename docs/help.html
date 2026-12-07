@@ -1781,6 +1781,105 @@
                     <span class="ja">ここに書いた評価の生の結果とレポートは、Zenodo で公開しています（<a href="https://doi.org/10.5281/zenodo.24156256" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24156256</a>）。論文で同梱モデルの性能に触れるときは、このデータセットを引用し、開発者自身による評価であることを併記してください。</span>
                     <span class="en">The raw results and reports of these evaluations are archived on Zenodo (<a href="https://doi.org/10.5281/zenodo.24156256" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24156256</a>). If you mention the bundled models' performance in a paper, cite this dataset and state that the evaluations were run by the developer.</span>
                 </p>
+
+                <h3 id="ai-raise">
+                    <span class="ja">RAISE との対応</span>
+                    <span class="en">Alignment with RAISE</span>
+                </h3>
+                <div class="help-when">
+                    <p class="help-when-label"><span class="ja">こんなとき</span><span class="lang-sep"> / </span><span class="en">When to read this</span></p>
+                    <ul>
+                        <li><span class="ja">このツールが RAISE のどの推奨にどう対応しているか知りたい</span><span class="lang-sep"> / </span><span class="en">I want to know how this tool addresses the RAISE recommendations</span></li>
+                        <li><span class="ja">RAISE に沿って AI を使うために、自分が何をすればよいか知りたい</span><span class="lang-sep"> / </span><span class="en">I want to know what I need to do to use AI in line with RAISE</span></li>
+                        <li><span class="ja">このツールがまだ満たしていない推奨を知りたい</span><span class="lang-sep"> / </span><span class="en">I want to know which recommendations this tool does not yet meet</span></li>
+                    </ul>
+                </div>
+                <p>
+                    <span class="ja">本ツールは、エビデンスの統合で AI を責任をもって使うための指針 RAISE（Responsible AI in Evidence Synthesis）に沿って作っています。参照したのは、<a href="https://osf.io/fwaud/" target="_blank" rel="noopener">OSF で公開されている RAISE 1〜3</a> の第4版（2026年9月23日付の意見募集用の草案）です。利用者に関わる推奨を選び、原文の引用、このツールでの対応、利用者がすることを並べます。ツールが対応していても、RAISE に沿うかどうかはレビューでの使い方で決まります。</span>
+                    <span class="en">This tool is built in line with RAISE (Responsible AI in Evidence Synthesis), the guidance on responsible use of AI in evidence synthesis. We refer to version 4 of <a href="https://osf.io/fwaud/" target="_blank" rel="noopener">RAISE 1 to 3 on OSF</a> (draft for consultation dated 23 September 2026). For each recommendation that concerns users, we give a verbatim quote, how this tool addresses it, and what you need to do. Even where the tool addresses a recommendation, whether your review follows RAISE depends on how you use it.</span>
+                </p>
+                <ul>
+                    <li>
+                        <span class="ja"><strong>タイトル・抄録の AI 判定（RAISE 3 の表 2 と表 1）：</strong>生成 LLM によるスクリーニングは「レビューの中での検証が必要」とされています。表 2「LLMs require prompt development (which may require structured examples) and validation on a subset of the review data, or on data from a previous version of the review.」表 1「AI outputs may be used if their performance is explicitly evaluated within the context of the review itself and deemed adequate against a prespecified, task-specific threshold and an appropriate benchmark.」<br>
+                            このツール：実行前に合格基準（見落とし率の上限）を保存し、人の合議と比べた見落とし率・特異度・合否を表示します。結果と基準・時刻を記録し、論文用テキストに入れます（<a href="#ai-limitations">AI 判定の検証と限界</a>）。<br>
+                            あなたがすること：人が判定し終えた文献を AI の対象に含め、基準を満たさないときは AI の判定を使わないでください。</span>
+                        <span class="en"><strong>AI screening of titles and abstracts (RAISE 3, Tables 2 and 1):</strong> Screening with generative LLMs is listed as requiring validation within the review. Table 2: “LLMs require prompt development (which may require structured examples) and validation on a subset of the review data, or on data from a previous version of the review.” Table 1: “AI outputs may be used if their performance is explicitly evaluated within the context of the review itself and deemed adequate against a prespecified, task-specific threshold and an appropriate benchmark.”<br>
+                            This tool: You save an acceptance criterion (maximum miss rate) before the run, and the tool shows the miss rate, specificity and pass or fail against reviewer consensus. It records the results, criterion and timestamps and puts them in the manuscript text (<a href="#ai-limitations">Validation and Limitations of AI Screening</a>).<br>
+                            What you do: Include records already screened by reviewers in the AI target, and do not use AI decisions that fail the criterion.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>全文の AI 判定（同じく RAISE 3 の表 2）：</strong>求められることは上と同じです。<br>
+                            このツール：<strong>未対応。</strong>全文の AI 判定には、人の判定と比べるカードがありません。<br>
+                            あなたがすること：<a href="#fulltext-results">判定後レビュー</a>で判定者ごとの判定を並べ、AI の判定を人の判定と自分で突き合わせてから使ってください。</span>
+                        <span class="en"><strong>AI screening of full texts (also RAISE 3, Table 2):</strong> The same applies as above.<br>
+                            This tool: <strong>Not yet addressed.</strong> Full-text AI screening has no card that compares AI with reviewer decisions.<br>
+                            What you do: List the decisions of each judge in <a href="#fulltext-results">Post-Decision Review</a> and compare the AI's decisions with reviewer decisions yourself before using them.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>機械学習の優先順位づけで途中で止めるとき（RAISE 3 の表 2）：</strong>途中で止める使い方は「レビューの中での検証が必要」とされています（最後まで読む使い方は「使用可」）。「To preserve sensitivity, the decision of when to stop screening needs to be very carefully made.」<br>
+                            このツール：停止基準に達しても「続ける」を先に表示します。残りを一括除外した文献は「ML の停止基準で除外（未読）」とし、論文用テキストで件数を分けて報告します（<a href="#ml-screening-late-phase">後半フェーズの運用</a>）。止めた判断が妥当かをレビューの中で確かめる機能は<strong>未対応</strong>です。<br>
+                            あなたがすること：止めるなら、止めた理由と時点を記録し、論文に書いてください。</span>
+                        <span class="en"><strong>Stopping early with machine-learning prioritization (RAISE 3, Table 2):</strong> Stopping early is listed as requiring validation within the review (screening every record is listed as acceptable for use). “To preserve sensitivity, the decision of when to stop screening needs to be very carefully made.”<br>
+                            This tool: When a stopping criterion is reached, Continue appears first. Records bulk-excluded after stopping are marked as excluded by the ML stopping criterion (unread) and reported separately in the manuscript text (<a href="#ml-screening-late-phase">Late-Phase Workflow</a>). A check within the review of whether stopping was appropriate is <strong>not yet addressed</strong>.<br>
+                            What you do: If you stop, record why and when, and report it in your paper.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>最終的な責任（RAISE 1 の 4.1）：</strong>「Evidence synthesists are accountable for the content, methods and findings of their evidence synthesis, including the decision to use AI, how it is used, and its impact on the synthesis.」<br>
+                            このツール：AI の判定は、人が閾値を確定し「判定に使用」を選ぶまで、判定に入りません（<a href="#ai-screening-pending">AI判定が画面に出ないとき</a>）。<br>
+                            あなたがすること：AI を使うかどうか、どう使うかを決め、その判断を論文に書いてください。</span>
+                        <span class="en"><strong>Final responsibility (RAISE 1, 4.1):</strong> “Evidence synthesists are accountable for the content, methods and findings of their evidence synthesis, including the decision to use AI, how it is used, and its impact on the synthesis.”<br>
+                            This tool: AI decisions are not used until a person confirms the threshold and selects the run for use (<a href="#ai-screening-pending">When AI Decisions Don't Show Up</a>).<br>
+                            What you do: Decide whether and how to use AI, and report that decision in your paper.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>使い方の記録（RAISE 1 の 4.3）：</strong>「detailed notes of how it was used should be maintained to support reproducibility, including audit trails and prompt development」<br>
+                            このツール：実行ごとに、モデル、API が返したモデルの版、生成の設定、判定基準とプロンプト、プロンプトの版、閾値、日時を、スプレッドシートの <code>LLM_Runs</code>・<code>LLM_Executions</code> シートに記録します。キーの開閉は <code>Audit_Log</code> シートに残ります。<br>
+                            あなたがすること：レビューが終わってもスプレッドシートを消さずに保管してください。</span>
+                        <span class="en"><strong>Records of use (RAISE 1, 4.3):</strong> “detailed notes of how it was used should be maintained to support reproducibility, including audit trails and prompt development”<br>
+                            This tool: For each run, it records the model, the model version returned by the API, generation settings, criteria and prompt, prompt version, threshold and time in the <code>LLM_Runs</code> and <code>LLM_Executions</code> sheets of your spreadsheet. Opening and closing the key is recorded in the <code>Audit_Log</code> sheet.<br>
+                            What you do: Keep the spreadsheet after the review is finished.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>論文での報告（RAISE 1 の 4.9.1）：</strong>「the name(s) of the AI models(s)/tool(s)/platform(s), version(s) and date(s) it was used」<br>
+                            このツール：論文用テキストに、モデル名、API が返した版、生成の設定、プロンプトの版、本ツールの版を入れます。AI を使った日付は入りません。<br>
+                            あなたがすること：日付を <code>LLM_Runs</code> シートで確かめて書き足し、AI の判定をどう確かめたかも書いてください。</span>
+                        <span class="en"><strong>Reporting in your paper (RAISE 1, 4.9.1):</strong> “the name(s) of the AI models(s)/tool(s)/platform(s), version(s) and date(s) it was used”<br>
+                            This tool: The manuscript text includes the model name, the version returned by the API, generation settings, the prompt version and the version of this tool. It does not include the dates when AI was used.<br>
+                            What you do: Look up the dates in the <code>LLM_Runs</code> sheet and add them, and describe how you checked the AI's decisions.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>強みと限界の開示（RAISE 1 の 2.12）：</strong>「Report the strengths and limitations of the AI model(s), including what scenarios it is best suited to and when it may be inappropriate to use」<br>
+                            このツール：同梱モデルの成績と限界を<a href="#ai-limitations">AI 判定の検証と限界</a>に書き、評価の生の結果を Zenodo で公開しています。評価は開発者自身によるもので、第三者による独立した検証は<strong>まだありません</strong>。<br>
+                            あなたがすること：同梱モデルの成績を、自分のレビューでも同じ性能が出る根拠にしないでください。</span>
+                        <span class="en"><strong>Disclosing strengths and limitations (RAISE 1, 2.12):</strong> “Report the strengths and limitations of the AI model(s), including what scenarios it is best suited to and when it may be inappropriate to use”<br>
+                            This tool: The bundled models' results and limitations are described in <a href="#ai-limitations">Validation and Limitations of AI Screening</a>, and the raw evaluation results are archived on Zenodo. The evaluations were run by the developer, and <strong>no independent third-party validation exists yet</strong>.<br>
+                            What you do: Do not treat the bundled models' results as evidence that your review will get the same performance.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>性能の変化の監視（RAISE 1 の 2.24）：</strong>「Continuously monitor deployed models to ensure that performance does not change unexpectedly over time.」<br>
+                            このツール：版を固定したモデル ID を既定にし、実際に応答したモデルの版を判定ごとに記録します。組み込みモデルの ID がまだ使えるかを週に1回自動で点検します。精度を定期的に測り直す仕組みは<strong>未対応</strong>です。<br>
+                            あなたがすること：レビューごとに、上のレビュー内検証で精度を確かめてください。</span>
+                        <span class="en"><strong>Monitoring changes in performance (RAISE 1, 2.24):</strong> “Continuously monitor deployed models to ensure that performance does not change unexpectedly over time.”<br>
+                            This tool: Defaults use pinned model IDs, and the model version that actually responded is recorded with each decision. A weekly automated check confirms that the built-in model IDs still work. Regular re-measurement of accuracy is <strong>not yet addressed</strong>.<br>
+                            What you do: Check accuracy in each review with the within-review validation above.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>資金源と利益相反（RAISE 1 の 2.14）：</strong>「Be transparent about your funding sources and declare any financial and non-financial interests.」<br>
+                            このツール：資金源と、AI サービスの提供元から報酬や資金を受けていないことを、このページの末尾に書いています。<br>
+                            あなたがすること：論文に本ツールの利用を書くときの参考にしてください。</span>
+                        <span class="en"><strong>Funding and interests (RAISE 1, 2.14):</strong> “Be transparent about your funding sources and declare any financial and non-financial interests.”<br>
+                            This tool: The funding sources, and the fact that the developer receives no payment or funding from AI service providers, are stated at the end of this page.<br>
+                            What you do: Use this information when you report use of this tool in your paper.</span>
+                    </li>
+                    <li>
+                        <span class="ja"><strong>不具合を知らせる経路（RAISE 1 の 2.23）：</strong>「Have accessible and transparent appeals or feedback pathways for when models do not perform as expected」<br>
+                            このツール：「?」の「相談する」（<a href="#getting-started-consult">困ったときに AI に相談する</a>）と GitHub の <a href="https://github.com/youkiti/tiab-review-plugin/issues" target="_blank" rel="noopener">Issue</a> で受け付けます。<br>
+                            あなたがすること：AI が期待どおりに動かないとき、偏りに気づいたときは知らせてください（RAISE 1 の 4.12）。</span>
+                        <span class="en"><strong>Feedback pathways (RAISE 1, 2.23):</strong> “Have accessible and transparent appeals or feedback pathways for when models do not perform as expected”<br>
+                            This tool: Reports are accepted through "Ask for help" from the "?" button (<a href="#getting-started-consult">Ask the AI when you're stuck</a>) and GitHub <a href="https://github.com/youkiti/tiab-review-plugin/issues" target="_blank" rel="noopener">issues</a>.<br>
+                            What you do: Let us know when the AI does not perform as expected or when you notice bias (RAISE 1, 4.12).</span>
+                    </li>
+                </ul>
             </section>
 
             <!-- フルテキストスクリーニング -->
