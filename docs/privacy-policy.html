@@ -152,10 +152,10 @@
                 <p class="ja">送信したデータは、送信先の各社の規約に従って扱われます。とくに次の点にご注意ください。</p>
                 <p class="en">Data sent to these services is handled under each provider's own terms. In particular:</p>
                 <ul>
-                    <li><span class="ja">Gemini API の無料枠では、送信した内容と応答が Google の製品・サービスの提供・改善・開発に使われることがあり、人が読むこともあります。有料の利用ではプロンプトと応答は製品の改善に使われません（<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API 追加利用規約</a>）。未公開の原稿や機密の文書を扱うときは、有料の API キーを使うか、AI 判定を使わないでください。</span><span class="lang-sep"> / </span><span
-                            class="en">On the Gemini API free tier, submitted content and responses may be used to
-                            provide, improve, and develop Google products and services, and human reviewers may read
-                            them. On paid use, prompts and responses are not used to improve Google's products (<a
+                    <li><span class="ja">Gemini API の無料枠では、送信した内容と応答は、Google の製品・サービスと機械学習の技術の提供・改善・開発に使われ、人が読むこともあります。有料の利用ではプロンプトと応答は製品の改善に使われません（<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API 追加利用規約</a>）。未公開の原稿や機密の文書を扱うときは、有料の API キーを使うか、AI 判定を使わないでください。</span><span class="lang-sep"> / </span><span
+                            class="en">On the Gemini API free tier, Google uses submitted content and responses to
+                            provide, improve, and develop Google products and services and machine learning
+                            technologies, and human reviewers may read them. On paid use, prompts and responses are not used to improve Google's products (<a
                                 href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API
                                 Additional Terms of Service</a>). When handling unpublished manuscripts or confidential
                             documents, use a paid API key or do not use AI screening.</span></li>
@@ -204,8 +204,12 @@
                 <p class="ja">本拡張機能は、外部から JavaScript / Wasm をダウンロードして実行することはありません（いわゆるリモートコードは使用しません）。</p>
                 <p class="en">The extension does not download and execute external JavaScript/Wasm (i.e., we do not use
                     remote code).</p>
-                <p class="ja">AI プロバイダの API キーを保存する場合、ユーザー端末内に暗号化して保存します。</p>
-                <p class="en">If an AI provider API key is saved, it is stored encrypted on the user's device.</p>
+                <p class="ja">AI プロバイダの API キーを保存する場合、ユーザー端末内の Chrome の保存領域に保存します。キーは暗号化して保存しますが、暗号の鍵は拡張機能の ID と同じ保存領域の値から作るため、この端末の Chrome のプロファイルを読める人やプログラムは、元のキーに戻せます。共用の端末では「この端末にキーを保存する」の印を外し、そのセッションの間だけキーを使ってください。</p>
+                <p class="en">If an AI provider API key is saved, it is stored in Chrome's storage on the user's device.
+                    The key is encrypted, but the encryption key is derived from the extension ID and a value in the
+                    same storage, so anyone or any program that can read this device's Chrome profile can recover the
+                    original key. On shared devices, clear "Save the key on this device" so that the key is kept for the
+                    current session only.</p>
             </section>
 
             <section>

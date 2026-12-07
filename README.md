@@ -476,7 +476,7 @@ OpenRouter 経由で利用できる主要 LLM をベースラインと同一プ�
 - 外部検証（TITAN-SR の22レビュー、[experiments/typesafe-jev/titan-external/report.md](experiments/typesafe-jev/titan-external/report.md)）は `jev-1.13.0` で行いました。アプリが今使う `jev-1.14.0` での外部検証はまだありません。
 - モデルの提供元が更新すると性能は変わりえます。とくに `gemini-3-flash-preview` は preview 版です。
 
-そのため、利用者には、レビューごとに人の判定と突き合わせて見落とし率を確かめてから AI の判定を使うよう案内しています。
+そのため、利用者には、レビューごとに人の判定と突き合わせて見落とし率を確かめてから AI の判定を使うよう案内しています。AI と ML は人の判定を補うもので、置き換えるものではありません。人の判定者を置かず AI だけで除外する使い方、合格基準で確かめる前の除外、人と比べる機能がまだ無いフルテキストの AI 判定だけでの除外、ML の停止基準による除外を確かめずに確定する使い方は勧めません（ヘルプの「勧めない使い方」）。RAISE 3 による点検の記録は [docs/raise3-checklist.md](docs/raise3-checklist.md) にあります。
 
 ### 詳細レポート
 

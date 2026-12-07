@@ -10,6 +10,13 @@ For changes up to v0.54.0, see the [commit history](https://github.com/youkiti/t
 判定や数値、Methods の記述に影響した不具合は、影響した版とともに [KNOWN_ISSUES.md](KNOWN_ISSUES.md) に載せています。
 Bugs that affected decisions, numbers, or what is reported in Methods are listed with the affected versions in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+## 未リリース / Unreleased
+
+### 文書 / Documentation
+
+- RAISE 3 の点検（docs/raise3-checklist.md）で見つかった言い過ぎを直した。Gemini API の無料枠について、送った内容が Google の製品の改善に「使われることがある」でなく「使われる」と、規約の原文どおりに書いた（プライバシーポリシー、ヘルプ、英語の注記）。API キーの保存について、暗号の鍵を拡張機能の ID から作るため、端末の Chrome のプロファイルを読める人は元のキーに戻せることを書いた。ヘルプと README に「勧めない使い方」を足した。AI 判定には影響しない。
+  Corrected overstatements found in the RAISE 3 check (docs/raise3-checklist.md). For the Gemini API free tier, the Privacy Policy, help and English notice now say, as the terms do, that Google uses submitted content to improve its products, not that it may. For API key storage, they now say that the encryption key is derived from the extension ID, so anyone who can read the device's Chrome profile can recover the key. Added "Uses we do not recommend" to the help and README. AI screening is unaffected.
+
 ## v0.59.0（2026-11-13）
 
 ### AI 判定に影響する変更 / Changes that affect AI screening

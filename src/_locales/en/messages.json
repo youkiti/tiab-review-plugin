@@ -91,7 +91,7 @@
     "message": "This cannot be undone in bulk. Individual decisions can be changed on the screening screen."
   },
   "llmExt_geminiDataNotice": {
-    "message": "On the Gemini API free tier, submitted content may be used to improve Google products and may be read by humans. Use a paid API key for unpublished manuscripts or confidential documents."
+    "message": "On the Gemini API free tier, Google uses submitted content to improve its products, and humans may read it. Use a paid API key for unpublished manuscripts or confidential documents."
   },
   "ftPage_aiCopyrightNotice": {
     "message": "The article PDF will be sent to the AI provider. Publisher terms may prohibit sending it to AI even when you have permission to read it."
