@@ -2,6 +2,14 @@ import { loadAiDataConsent, clearAiDataConsent, isCurrentAiDataConsent } from '.
 import { t } from '../../lib/i18n';
 import { showToast } from '../ui/feedback';
 
+function formatLocalDate(acceptedAt: string): string {
+    const date = new Date(acceptedAt);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 export function setupAiConsentSettings(): void {
     const item = document.getElementById('ai-consent-settings-item');
     const status = document.getElementById('ai-consent-settings-status');
@@ -12,7 +20,7 @@ export function setupAiConsentSettings(): void {
         const record = await loadAiDataConsent().catch(() => null);
         const accepted = isCurrentAiDataConsent(record);
         status.textContent = accepted && record
-            ? t('llmExt_aiConsent_settingsAccepted', record.acceptedAt.slice(0, 10))
+            ? t('llmExt_aiConsent_settingsAccepted', formatLocalDate(record.acceptedAt))
             : t('llmExt_aiConsent_settingsNone');
         revoke.disabled = !accepted;
     };

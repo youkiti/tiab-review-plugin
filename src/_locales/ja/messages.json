@@ -35,7 +35,7 @@
     "message": "プライバシーポリシー"
   },
   "llmExt_aiConsent_reviewLater": {
-    "message": "この確認は最初の1回だけ出ます。設定画面でいつでも同意を取り消せます。ローカル LLM と API キーの接続テストでは出ません。"
+    "message": "この確認は最初の1回だけ出ます。同意は、あとで別の AI 提供者に切り替えたときにも適用されます。設定画面でいつでも同意を取り消せます。ローカル LLM と API キーの接続テストでは出ません。"
   },
   "llmExt_aiConsent_accept": {
     "message": "同意して続行"
@@ -1839,6 +1839,9 @@
   },
   "guide_topic_settings": {
     "message": "設定オプション"
+  },
+  "guideExt_topic_settings_ai_consent": {
+    "message": "AI へ送る前の同意"
   },
   "guideExt_topic_ml": {
     "message": "MLスクリーニング"
@@ -4671,6 +4674,9 @@
   },
   "ftPage_noProject": {
     "message": "プロジェクトが未設定です。サイドパネルで先にプロジェクトを開いてください。"
+  },
+  "ftPage_signInConsentRequired": {
+    "message": "このアプリが扱うデータについての確認がまだです。サイドパネルを開いて確認してから、このページを開き直してください。"
   },
   "ftPage_refNotFound": {
     "message": "ref_id \"$1\" が見つかりませんでした。",

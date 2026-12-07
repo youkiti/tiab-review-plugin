@@ -35,7 +35,7 @@
     "message": "Privacy Policy"
   },
   "llmExt_aiConsent_reviewLater": {
-    "message": "This notice appears only the first time. You can withdraw consent at any time in Settings. It does not appear for local LLMs or API key connection tests."
+    "message": "This notice appears only the first time. Your consent also applies if you later switch to another AI provider. You can withdraw consent at any time in Settings. It does not appear for local LLMs or API key connection tests."
   },
   "llmExt_aiConsent_accept": {
     "message": "Agree and continue"
@@ -1839,6 +1839,9 @@
   },
   "guide_topic_settings": {
     "message": "Settings"
+  },
+  "guideExt_topic_settings_ai_consent": {
+    "message": "Consent before sending data to AI"
   },
   "guideExt_topic_ml": {
     "message": "ML screening"
@@ -4671,6 +4674,9 @@
   },
   "ftPage_noProject": {
     "message": "No project is set. Please open a project in the side panel first."
+  },
+  "ftPage_signInConsentRequired": {
+    "message": "You have not yet confirmed how this app handles your data. Open the side panel, confirm, and then reopen this page."
   },
   "ftPage_refNotFound": {
     "message": "Could not find ref_id \"$1\".",

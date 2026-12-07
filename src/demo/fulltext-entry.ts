@@ -12,8 +12,12 @@
 import { installDemoFetchMock } from './fetch-mock';
 import { seedDemoStore } from './seed';
 import { resolveDemoProfile, resolveBenchOptions } from './profile';
+import { SIGN_IN_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_VERSION } from '../lib/sign-in-data-consent';
 
 installDemoFetchMock();
 seedDemoStore(resolveDemoProfile(), resolveBenchOptions());
+void chrome.storage.local.set({
+    [SIGN_IN_DATA_CONSENT_STORAGE_KEY]: { version: SIGN_IN_DATA_CONSENT_VERSION, acceptedAt: new Date().toISOString() },
+});
 
 import '../fulltext/fulltext';
