@@ -86,6 +86,9 @@
 /* アプリ内ヘルプ（「?」ボタンと吹き出し） */
 @import url('./styles/guide.css');
 
+/* データの取り扱いへの同意 */
+@import url('./styles/consent.css');
+
 /* Issue #155: ML読込中は既存DOMを保持したまま操作欄を隠す。 */
 #ml-section[aria-busy="true"] > :not(.ml-feature-status) {
     display: none;
@@ -115,5 +118,3 @@
     padding: 24px;
     text-align: center;
 }
-
-@import url('./styles/consent.css');

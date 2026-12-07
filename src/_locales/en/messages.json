@@ -188,10 +188,10 @@
     "message": "Title & Abstract Screening Support Tool"
   },
   "signInConsent_title": {
-    "message": "Data this extension handles"
+    "message": "Data this app handles"
   },
   "signInConsent_body": {
-    "message": "Your Google account email address is used to record who made each decision and to check who a project is shared with. Project spreadsheets, Drive folders, imported PDFs, and decision records are stored in, read from, and written to your and your team's Google Drive and Sheets. Nothing is sent to the developer's servers. What AI features send is confirmed separately before you use them."
+    "message": "Your Google account email address is used to record who made each decision and to check who a project is shared with. When you use full-text PDF search, your email address is also sent to Unpaywall and OpenAlex, as their terms require. Project spreadsheets, Drive folders, imported PDFs, and decision records are stored in, read from, and written to your and your team's Google Drive and Sheets. Nothing is sent to the developer's servers. What AI features send is confirmed separately before you use them."
   },
   "signInConsent_privacyLink": {
     "message": "Privacy Policy"
