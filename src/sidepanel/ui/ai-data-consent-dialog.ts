@@ -1,5 +1,6 @@
 import type { LlmProviderId } from '../../lib/llm-provider';
-import { createAiDataConsentGate, loadAiDataConsent, saveAiDataConsent } from '../../lib/ai-data-consent';
+import { loadAiDataConsent, saveAiDataConsent } from '../../lib/ai-data-consent';
+import { createAiDataConsentGate } from '../../lib/ai-data-consent-gate';
 import { t } from '../../lib/i18n';
 import { providerNames } from '../features/llm/providers';
 

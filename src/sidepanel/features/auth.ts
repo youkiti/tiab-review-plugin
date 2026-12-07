@@ -5,7 +5,6 @@
 
 import { AI_DATA_CONSENT_STORAGE_KEY } from '../../lib/ai-data-consent';
 import { SIGN_IN_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_VERSION, loadSignInDataConsent, saveSignInDataConsent, isCurrentSignInDataConsent } from '../../lib/sign-in-data-consent';
-import { openSignInConsentDialog } from '../ui/sign-in-consent-dialog';
 import { dom } from '../dom';
 import { state } from '../state';
 import { showLoading, showStatus, showToast } from '../ui/feedback';
@@ -55,11 +54,20 @@ export async function initApp() {
         try {
             await getAuthToken();
             const consent = await loadSignInDataConsent().catch(() => null);
-            if (!isCurrentSignInDataConsent(consent) && !(await openSignInConsentDialog(document))) {
-                await platform().clearAuth();
-                showLoginView();
-                showLoading(false);
-                return;
+            if (!isCurrentSignInDataConsent(consent)) {
+                let accepted = false;
+                try {
+                    const { openSignInConsentDialog } = await import(/* webpackChunkName: "sign-in-consent" */ '../ui/sign-in-consent-dialog');
+                    accepted = await openSignInConsentDialog(document);
+                } catch {
+                    // 読み込めないときも未同意として扱う
+                }
+                if (!accepted) {
+                    await platform().clearAuth();
+                    showLoginView();
+                    showLoading(false);
+                    return;
+                }
             }
             // 成功したらプロジェクト選択画面へ
             await showProjectSection();

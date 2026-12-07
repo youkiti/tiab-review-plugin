@@ -5,9 +5,10 @@ import type { PlatformAdapter } from '../src/platform/types';
 import {
     AI_DATA_CONSENT_STORAGE_KEY, AI_DATA_CONSENT_VERSION,
     loadAiDataConsent, saveAiDataConsent, clearAiDataConsent, isCurrentAiDataConsent,
-    requiresAiDataConsent, createAiDataConsentGate,
 } from '../src/lib/ai-data-consent';
-import type { AiDataConsentRecord, AiDataConsentGateDeps } from '../src/lib/ai-data-consent';
+import type { AiDataConsentRecord } from '../src/lib/ai-data-consent';
+import { requiresAiDataConsent, createAiDataConsentGate } from '../src/lib/ai-data-consent-gate';
+import type { AiDataConsentGateDeps } from '../src/lib/ai-data-consent-gate';
 
 function createMemoryPlatform(): PlatformAdapter {
     // 保存領域の代役はテストごとに独立させる。
