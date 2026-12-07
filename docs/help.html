@@ -679,7 +679,7 @@
                 </p>
                 <p>
                     <span class="ja">使うモデルは Gemini 3.1 Flash-Lite、GPT-5.6 Luna、Claude Haiku 5.5、OpenRouter では DeepSeek V4 Flash です。Gemini の無料枠では送信内容や応答がサービスの改善に使われ、人が読むこともあります。一問一答で履歴を持たず、自動で再試行しません。「中止」や小窓を閉じる操作で問い合わせを中止できます。AI の回答は誤ることがあります。手順はヘルプの本文で確かめてください。</span>
-                    <span class="en">The models are Gemini 3.1 Flash-Lite, GPT-5.6 Luna, Claude Haiku 5.5, and DeepSeek V4 Flash through OpenRouter. On Gemini's free tier, submitted content and responses may be used to improve services and may be read by people. Each question stands alone, without history or automatic retries. Press "Stop" or close the window to cancel. AI answers can be wrong; verify the steps in the help text.</span>
+                    <span class="en">The models are Gemini 3.1 Flash-Lite, GPT-5.6 Luna, Claude Haiku 5.5, and DeepSeek V4 Flash through OpenRouter. On Gemini's free tier, Google uses submitted content and responses to improve its services, and people may read them. Each question stands alone, without history or automatic retries. Press "Stop" or close the window to cancel. AI answers can be wrong; verify the steps in the help text.</span>
                 </p>
                 <p>
                     <span class="ja">解決しない場合は、公開される下書きの内容を確認して「GitHub で質問・報告する」を押してください。質問・回答・環境情報を含む下書きは GitHub で編集でき、利用者自身が投稿を押したときに公開されます。GitHub のアカウントが無い場合は、この文面をコピーして、プロジェクトの管理者や、このツールを紹介した人に相談してください。</span>
@@ -1774,10 +1774,22 @@
                     <span class="en"><strong>How to check within your review:</strong> In the AI batch card, enter the maximum acceptable miss rate (default 5%) and click "Save acceptance criterion" before running. Include records already screened by reviewers in the AI target. The "Comparison with reviewers" card above the threshold card compares AI with reviewer consensus and shows counts, miss rate, specificity, agreement and whether the criterion is met. While the key is unopened, comparison is unavailable because reviewer decisions are hidden; confirming the threshold does not record or overwrite validation results. Comparison becomes available when an administrator opens the key. Disagreements, Maybe decisions, incomplete assignments and records without human decisions are excluded and counted separately. Moving the slider updates the results. With few reviewer inclusions, the miss rate can vary substantially. No confidence interval is shown because these are not randomly sampled records. Do not use AI decisions if they fail the criterion. Confirming the threshold records the results, criterion and timestamps for "Manuscript text" in the export menu, distinguishing criteria set before or after the run and those not recorded in advance. If records were compared but none were included by reviewers, the text reports the comparison count and explains that the miss rate could not be assessed.</span>
                 </p>
                 <p>
+                    <span class="ja"><strong>勧めない使い方：</strong>AI と ML は人の判定を補うもので、置き換えるものではありません。次の使い方は勧めません。人の判定者を置かずに AI の判定だけで文献を除外すること。上の合格基準で確かめる前、または基準を満たさなかったのに AI の判定で除外すること。フルテキストの AI 判定は人の判定と比べる機能がまだ無いため、その判定だけで除外すること。ML の停止基準で残りを人が読まずに除外し、その判断を確かめないこと（RAISE 3 は、停止基準を使う並べ替えも、レビューの中での検証が必要な使い方としています）。未公開の原稿や機密の文書を、Gemini API の無料枠へ送ること。</span>
+                    <span class="en"><strong>Uses we do not recommend:</strong> AI and ML support reviewers'
+                        decisions; they do not replace them. We do not recommend the following: excluding records on
+                        AI decisions alone, without human reviewers; excluding records on AI decisions before checking
+                        them against the acceptance criterion above, or after they fail it; excluding records on
+                        full-text AI decisions alone, because the comparison with reviewers is not yet available for
+                        full texts; excluding the remaining records with the ML stopping rule without checking that
+                        decision (RAISE 3 classifies prioritised screening with early stopping as a use that requires
+                        validation within the review); and sending unpublished manuscripts or confidential documents
+                        to the Gemini API free tier.</span>
+                </p>
+                <p>
                     <span class="ja"><strong>データの送信と著作権：</strong>AI 判定は、文献のタイトル・抄録（フルテキストの AI 判定では PDF 全体）を、選んだ AI プロバイダへ送ります。ローカル LLM を選ぶと、タイトル・抄録・判定基準はこの PC のサーバーへ送り、クラウド AI へは送りません。レビューの保存先は引き続き Google Sheets です。Gemini API の無料枠では、送った内容が Google の製品の改善に使われ、人が読むこともあります。未公開の原稿や機密の文書には、有料の API キーを使うか、AI 判定を使わないでください。PDF を AI に送ってよいかは、出版社の利用条件と所属機関の契約によります。詳しくは<a href="privacy-policy.html">プライバシーポリシー</a>をご覧ください。</span>
                     <span class="en"><strong>Data sent and copyright:</strong> AI screening sends titles and abstracts
                         (the whole PDF for full-text AI screening) to the AI provider you choose. Local LLM sends titles, abstracts and criteria to this computer's server, without sending them to cloud AI; review storage still uses Google Sheets. On the Gemini API free
-                        tier, what you send may be used to improve Google's products and may be read by people. For
+                        tier, Google uses what you send to improve its products, and people may read it. For
                         unpublished manuscripts or confidential documents, use a paid API key or do not use AI
                         screening. Whether you may send a PDF to an AI depends on the publisher's terms and your
                         institution's license. See the <a href="privacy-policy.html">Privacy Policy</a> for
