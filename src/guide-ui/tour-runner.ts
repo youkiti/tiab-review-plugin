@@ -44,7 +44,7 @@ export interface TourRunnerHost {
      * content・footer は backdrop の中を探すセレクタ（カードをダイアログのボタンに重ねないために使う）。
      */
     modal: { backdropId: string; contentSelector: string; footerSelector: string };
-    /** 追加のダイアログ。modal の後に、指定順で表示中のものを探す */
+    /** modal より前面に開くダイアログ。modal より先に、指定順で表示中のものを探す */
     extraModals?: Array<{ backdropId: string; contentSelector: string; footerSelector: string }>;
     /**
      * 真なら、対象の下にも上にも収まらないとき、カードを対象の横に置く（幅の広い画面で、縦に長い対象を覆わないため）。
@@ -201,7 +201,7 @@ export function createTourRunner(host: TourRunnerHost): TourRunner {
         if (!running || !step || !card || !highlight || !block) return;
 
         const target = findTarget(step.target);
-        const modal = [host.modal, ...(host.extraModals ?? [])].find(candidate => {
+        const modal = [...(host.extraModals ?? []), host.modal].find(candidate => {
             const element = document.getElementById(candidate.backdropId);
             return element !== null && isVisible(element);
         });

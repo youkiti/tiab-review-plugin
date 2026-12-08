@@ -143,8 +143,12 @@ test('追加ダイアログの出現中はダイアログ待ちとなり、削�
     assert.ok(overlay.queries.includes('.consent-actions'));
     assert.equal(card.querySelector('[data-guide-action="next"]')!.classList.contains('hidden'), true);
     backdrop.visible = true;
+    overlay.queries = [];
     refresh();
-    assert.ok(backdrop.queries.includes('.modal-content'), '通常のダイアログを先に選ぶ');
+    assert.ok(overlay.queries.includes('.consent-panel'), '追加のダイアログの内容を先に選ぶ');
+    assert.ok(overlay.queries.includes('.consent-actions'), '追加のダイアログのボタン領域を先に選ぶ');
+    assert.equal(backdrop.queries.includes('.modal-content'), false);
+    assert.equal(backdrop.queries.includes('.modal-footer'), false);
     backdrop.visible = false;
     overlay.visible = false;
     refresh();
