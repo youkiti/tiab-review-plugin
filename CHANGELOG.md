@@ -10,12 +10,14 @@ For changes up to v0.54.0, see the [commit history](https://github.com/youkiti/t
 判定や数値、Methods の記述に影響した不具合は、影響した版とともに [KNOWN_ISSUES.md](KNOWN_ISSUES.md) に載せています。
 Bugs that affected decisions, numbers, or what is reported in Methods are listed with the affected versions in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
-## 未リリース / Unreleased
+## v0.60.0（2026-12-08）
 
 ### 画面 / Interface
 
 - 初めて AI へ送る前と、Google でサインインする前に、扱うデータの告知と版つきの同意を足した。AI の同意は設定画面から取り消せる。ローカル LLM と API キーの接続テストでは AI の確認を出さない。AI 判定には影響しない。
   Added versioned consent and data notices before the first AI submission and Google sign-in. AI consent can be withdrawn in Settings. Local LLMs and API key connection tests are exempt from the AI notice. AI screening results are unaffected.
+- 「基準を最適化」を、処理が始まる前の待ち時間に2回押すと、同じ基準を AI へ二重に送ることがあった不具合を直した。AI 判定には影響しない。
+  Fixed a bug where pressing "Optimize criteria" twice before processing started could send the same criteria to the AI twice. AI screening results are unaffected.
 
 ### 文書 / Documentation
 
