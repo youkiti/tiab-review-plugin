@@ -48,8 +48,14 @@ export const chromePlatform: PlatformAdapter = {
     async storageRemove(keys: string | string[]): Promise<void> {
         await chrome.storage.local.remove(keys);
     },
-    async storageClear(): Promise<void> {
-        await chrome.storage.local.clear();
+    async storageClear(keep?: string[]): Promise<void> {
+        if (!keep?.length) {
+            await chrome.storage.local.clear();
+            return;
+        }
+        const stored = await chrome.storage.local.get(null);
+        const keys = Object.keys(stored).filter(key => !keep.includes(key));
+        await chrome.storage.local.remove(keys);
     },
 
     onMessage(listener: (message: unknown) => void): void {

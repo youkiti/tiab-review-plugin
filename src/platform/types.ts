@@ -21,7 +21,8 @@ export interface PlatformAdapter {
     storageGet(keys: string[]): Promise<Record<string, unknown>>;
     storageSet(items: Record<string, unknown>): Promise<void>;
     storageRemove(keys: string | string[]): Promise<void>;
-    storageClear(): Promise<void>;
+    /** keep に挙げたキーは消さずに残す */
+    storageClear(keep?: string[]): Promise<void>;
 
     /** ページ内/拡張内メッセージング（チーム進捗の即時更新に使用） */
     onMessage(listener: (message: unknown) => void): void;

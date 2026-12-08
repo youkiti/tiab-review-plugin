@@ -34,8 +34,10 @@ export function createNodePlatform(deps: NodePlatformDeps): PlatformAdapter {
                 storage.delete(key);
             }
         },
-        storageClear: async () => {
-            storage.clear();
+        storageClear: async (keep = []) => {
+            for (const key of storage.keys()) {
+                if (!keep.includes(key)) storage.delete(key);
+            }
         },
         onMessage: listener => {
             listeners.push(listener);

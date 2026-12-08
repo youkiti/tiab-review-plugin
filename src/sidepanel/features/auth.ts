@@ -120,9 +120,7 @@ export async function handleLogout() {
         showLoading(true);
 
         // ストレージと認証トークンをクリア
-        const consents = await platform().storageGet([AI_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_STORAGE_KEY]);
-        await platform().storageClear();
-        await platform().storageSet(consents);
+        await platform().storageClear([AI_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_STORAGE_KEY]);
         await platform().clearAuth();
 
         // 状態をリセット（Store経由で両方に同期）

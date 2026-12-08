@@ -1,7 +1,8 @@
 .consent-overlay {
     position: fixed;
     inset: 0;
-    z-index: 3000;
+    /* 通常のツアーとアプリのダイアログ（2000）より上、ダイアログ待ちのツアーカード（2100）より下に置く。 */
+    z-index: 2050;
     display: flex;
     align-items: center;
     justify-content: center;
