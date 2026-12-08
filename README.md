@@ -587,6 +587,7 @@ This tool is provided free of charge and not for profit. The developer receives 
 <a href="docs/poster/tiab-review-plugin-colloquium2026-poster.pdf"><img src="docs/poster/preview.png" alt="Cochrane Colloquium 2026 poster: TiAb Review Plugin" width="240" align="right"></a>
 
 **TiAb Review Plugin: a browser-based tool for AI-assisted title and abstract screening**
+
 Cochrane Colloquium 2026, Kraków, Poland. Tuesday Poster Session, 2026-12-08.
 
 - ポスター（A0 の PDF）/ Poster (A0 PDF): [docs/poster/tiab-review-plugin-colloquium2026-poster.pdf](docs/poster/tiab-review-plugin-colloquium2026-poster.pdf)
