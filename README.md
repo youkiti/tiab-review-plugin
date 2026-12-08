@@ -4,6 +4,8 @@ Chrome拡張機能 - Systematic Reviewのタイトル・抄録スクリーニン
 
 [Chrome store](https://chromewebstore.google.com/detail/tiab-review-plugin/alejlnlfflogpnabpbplmnojgoeeabij?hl=ja)で公開されてます。
 
+Cochrane Colloquium 2026 で発表したポスター: [PDF](docs/poster/tiab-review-plugin-colloquium2026-poster.pdf)（[発表 / Presentations](#発表--presentations) に概要）
+
 ## 必要条件
 
 - **Node.js** 22 系（`.nvmrc` と `package.json` の `engines` で指定。CI も同じファイルを参照）
@@ -579,6 +581,19 @@ This project is supported by the following research grant.
 本ツールは無料・非営利で提供しています。開発者は、本ツールで使える AI サービスの提供元（Google、OpenRouter、OpenAI、Anthropic、TypeSafe）から報酬や資金を受けていません。
 
 This tool is provided free of charge and not for profit. The developer receives no payment or funding from the providers of the AI services that can be used with this tool (Google, OpenRouter, OpenAI, Anthropic, TypeSafe).
+
+## 発表 / Presentations
+
+<a href="docs/poster/tiab-review-plugin-colloquium2026-poster.pdf"><img src="docs/poster/preview.png" alt="Cochrane Colloquium 2026 poster: TiAb Review Plugin" width="240" align="right"></a>
+
+**TiAb Review Plugin: a browser-based tool for AI-assisted title and abstract screening**
+
+Cochrane Colloquium 2026, Kraków, Poland. Tuesday Poster Session, 2026-12-08.
+
+- ポスター（A0 の PDF）/ Poster (A0 PDF): [docs/poster/tiab-review-plugin-colloquium2026-poster.pdf](docs/poster/tiab-review-plugin-colloquium2026-poster.pdf)
+- Web で開く / Web: <https://youkiti.github.io/tiab-review-plugin/poster/tiab-review-plugin-colloquium2026-poster.pdf>
+
+<br clear="right">
 
 ## 引用 / Citation
 
