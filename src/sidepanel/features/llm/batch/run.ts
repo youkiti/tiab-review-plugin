@@ -42,6 +42,7 @@ import { findModelConfig, AVAILABLE_MODELS } from '../../../../lib/gemini-api';
 import { showToast } from '../../../ui/feedback';
 import { t } from '../../../../lib/i18n';
 import { emitGuideEvent } from '../../guide/lazy';
+import { ensureAiDataConsent } from '../../../ui/ai-data-consent-dialog';
 import {
     setReferences as syncSetReferences,
     setCurrentBatchDecisions as syncSetCurrentBatchDecisions,
@@ -142,6 +143,10 @@ export async function handleStartBatch() {
     const apiKey = await getEffectiveApiKeyForProvider(providerId);
     if (!apiKey) {
         showToast(t(missingApiKeyMessageKey(providerId)));
+        return;
+    }
+    if (!(await ensureAiDataConsent(providerId))) {
+        showToast(t('llmExt_aiConsent_declined'));
         return;
     }
 
@@ -479,8 +484,6 @@ export async function handleRetryFailed() {
     const { execution: sourceExecution, modelConfig, executionId, timestamp } = retry;
     const modelId = modelConfig.model;
 
-    showToast(t('llm_retrying', String(targetRefs.length)));
-
     // 通常のバッチ処理と同様に処理
     const providerId = resolveProviderId(modelId, AVAILABLE_MODELS);
     const apiKey = await getEffectiveApiKeyForProvider(providerId);
@@ -488,6 +491,11 @@ export async function handleRetryFailed() {
         showToast(t(missingApiKeyMessageKey(providerId)));
         return;
     }
+    if (!(await ensureAiDataConsent(providerId))) {
+        showToast(t('llmExt_aiConsent_declined'));
+        return;
+    }
+    showToast(t('llm_retrying', String(targetRefs.length)));
 
     // 旧形式の行は入力欄の生の値（空なら既定プロンプトで実行）を記録していたため、空なら既定で補う。
     const screeningPrompt = sourceExecution.screening_prompt || DEFAULT_SCREENING_PROMPT;

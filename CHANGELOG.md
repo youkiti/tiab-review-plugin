@@ -12,6 +12,11 @@ Bugs that affected decisions, numbers, or what is reported in Methods are listed
 
 ## 未リリース / Unreleased
 
+### 画面 / Interface
+
+- 初めて AI へ送る前と、Google でサインインする前に、扱うデータの告知と版つきの同意を足した。AI の同意は設定画面から取り消せる。ローカル LLM と API キーの接続テストでは AI の確認を出さない。AI 判定には影響しない。
+  Added versioned consent and data notices before the first AI submission and Google sign-in. AI consent can be withdrawn in Settings. Local LLMs and API key connection tests are exempt from the AI notice. AI screening results are unaffected.
+
 ### 文書 / Documentation
 
 - RAISE 3 の点検（docs/raise3-checklist.md）で見つかった言い過ぎを直した。Gemini API の無料枠について、送った内容が Google の製品の改善に「使われることがある」でなく「使われる」と、規約の原文どおりに書いた（プライバシーポリシー、ヘルプ、英語の注記）。API キーの保存について、暗号の鍵を拡張機能の ID から作るため、端末の Chrome のプロファイルを読める人は元のキーに戻せることを書いた。ヘルプと README に「勧めない使い方」を足した。AI 判定には影響しない。

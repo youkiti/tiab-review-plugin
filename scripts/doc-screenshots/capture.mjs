@@ -152,6 +152,10 @@ async function main() {
         // --- 一括実行 ---
         await page.locator('#start-batch-btn').scrollIntoViewIfNeeded();
         await page.locator('#start-batch-btn').click();
+        // 初回だけ表示される送信前の確認を通す。保存済みならそのまま進む。
+        if (await page.locator('#ai-data-consent-accept').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) {
+            await page.locator('#ai-data-consent-accept').click();
+        }
         await page.locator('#batch-progress:not(.hidden)').waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
         await sleep(800);
 

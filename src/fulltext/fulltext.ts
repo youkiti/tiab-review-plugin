@@ -18,6 +18,7 @@ setPlatform(chromePlatform);
 import { getAuthToken, getUserEmail, getFulltextPageData, isUserAdmin } from '../lib/sheets-api';
 import { platform } from '../platform';
 import { t, localizeHtml } from '../lib/i18n';
+import { loadSignInDataConsent, isCurrentSignInDataConsent } from '../lib/sign-in-data-consent';
 import { resolveExcludeReasonItems } from '../lib/exclude-reason-config';
 import { isDecisionVisibleDuringBlind } from '../lib/blind-visibility';
 import { initialSelectedFulltextSets, normalizeStoredFulltextSets } from '../lib/fulltext-assignment';
@@ -89,6 +90,11 @@ async function initFulltextPage(): Promise<void> {
     showPlaceholder(t('ftPage_loading'));
 
     // 認証・ユーザー情報
+    const signInConsent = await loadSignInDataConsent().catch(() => null);
+    if (!isCurrentSignInDataConsent(signInConsent)) {
+        showPlaceholder(t('ftPage_signInConsentRequired'));
+        return;
+    }
     await getAuthToken();
     session.userEmail = await getUserEmail();
 

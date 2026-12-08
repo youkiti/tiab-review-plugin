@@ -67,6 +67,7 @@ export const GUIDE_TOPICS = {
     'assignment': { helpAnchor: 'screening-filters', tourId: 'assignment-setup' },
     'consensus': { helpAnchor: 'sharing-consensus', tourId: 'resolve-conflicts', video: chapterVideo('sharing') },
     'settings': { helpAnchor: 'settings', video: chapterVideo('settings') },
+    'settings-ai-consent': { helpAnchor: 'settings-ai-consent', extensionOnly: true, video: chapterVideo('settings') },
     'ml': { helpAnchor: 'ml-screening-interface', tourId: 'ml-start', extensionOnly: true, tourList: true, video: chapterVideo('ml') },
     'ai-model': { helpAnchor: 'ai-screening-models', tourId: 'ai-first-run', extensionOnly: true, tourList: true, video: chapterVideo('ai') },
     'ai-keys': { helpAnchor: 'ai-screening-api-keys', tourId: 'ai-first-run', extensionOnly: true, video: chapterVideo('ai') },

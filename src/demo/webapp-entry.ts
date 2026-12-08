@@ -2,6 +2,7 @@
 // fetch モック・シード・GIS の代役を用意し、実アカウントなしで Web 版を操作する。
 // Web 版エントリが登録する DOMContentLoaded より前に準備を完了する。
 
+import { SIGN_IN_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_VERSION } from '../lib/sign-in-data-consent';
 import { installDemoFetchMock } from './fetch-mock';
 import { seedDemoStore } from './seed';
 import { resolveDemoProfile, resolveBenchOptions } from './profile';
@@ -13,6 +14,7 @@ seedDemoStore(resolveDemoProfile(), resolveBenchOptions());
 
 // 保存関数内の localStorage 書き込みは同期的に完了する。
 void storageSet({
+    [SIGN_IN_DATA_CONSENT_STORAGE_KEY]: { version: SIGN_IN_DATA_CONSENT_VERSION, acceptedAt: new Date().toISOString() },
     localRecentSheets: [
         { id: DEMO_SPREADSHEET_ID, name: DEMO_SPREADSHEET_TITLE, lastUsedAt: DEMO_SEED_TIMESTAMP },
     ],

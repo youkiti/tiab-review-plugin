@@ -86,6 +86,7 @@ test('トピックと章の対応', () => {
         'consensus': 'sharing',
         'web-app': 'web',
         'settings': 'settings',
+        'settings-ai-consent': 'settings',
     } as const satisfies Partial<Record<GuideTopicId, keyof typeof GUIDE_VIDEO_CHAPTERS>>;
     const videos = Object.entries<GuideTopic>(GUIDE_TOPICS).filter(([, topic]) => topic.video);
     assert.deepEqual(videos.map(([id]) => id).sort(), Object.keys(expected).sort());

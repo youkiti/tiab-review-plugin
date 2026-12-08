@@ -1,4 +1,71 @@
 {
+  "llmExt_aiConsent_title": {
+    "message": "Before sending data to AI"
+  },
+  "llmExt_aiConsent_intro": {
+    "message": "This action sends the following to the $1 API.",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "llmExt_aiConsent_itemReferences": {
+    "message": "Titles and abstracts of references (bulk AI screening and retries)"
+  },
+  "llmExt_aiConsent_itemCriteria": {
+    "message": "Review criteria, protocol text, and prompts (criteria optimization and each screening)"
+  },
+  "llmExt_aiConsent_itemFulltext": {
+    "message": "For full-text AI screening, the PDF content (the file or its extracted text)"
+  },
+  "llmExt_aiConsent_itemConsult": {
+    "message": "For help consultation, your question and the help text the AI selects"
+  },
+  "llmExt_aiConsent_providerTerms": {
+    "message": "Sent data is handled under the terms of the API provider."
+  },
+  "llmExt_aiConsent_geminiFree": {
+    "message": "On the Gemini API free tier, Google uses submitted content and responses to provide, improve, and develop Google products and services and machine learning technologies, and human reviewers may read them. Use a paid API key for unpublished manuscripts or confidential documents."
+  },
+  "llmExt_aiConsent_record": {
+    "message": "AI screening settings and results are recorded in the project spreadsheet (sheets such as LLM_Executions). Nothing is sent to the developer's servers."
+  },
+  "llmExt_aiConsent_privacyLink": {
+    "message": "Privacy Policy"
+  },
+  "llmExt_aiConsent_reviewLater": {
+    "message": "This notice appears only the first time. Your consent also applies if you later switch to another AI provider. You can withdraw consent at any time in Settings. It does not appear for local LLMs or API key connection tests."
+  },
+  "llmExt_aiConsent_accept": {
+    "message": "Agree and continue"
+  },
+  "llmExt_aiConsent_cancel": {
+    "message": "Cancel"
+  },
+  "llmExt_aiConsent_declined": {
+    "message": "Nothing was sent to AI because consent was not given."
+  },
+  "llmExt_aiConsent_settingsTitle": {
+    "message": "Consent before sending data to AI"
+  },
+  "llmExt_aiConsent_settingsAccepted": {
+    "message": "You agreed on $1. If you withdraw consent, you will be asked again the next time you use an AI feature.",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "llmExt_aiConsent_settingsNone": {
+    "message": "You have not agreed yet. You will be asked the first time you use an AI feature."
+  },
+  "llmExt_aiConsent_revoke": {
+    "message": "Withdraw consent"
+  },
+  "llmExt_aiConsent_revoked": {
+    "message": "Consent for sending data to AI was withdrawn."
+  },
   "llmExt_localName": { "message": "Local LLM" },
   "llmExt_localCaption": { "message": "Connect to an OpenAI-compatible server on this computer. No API key is required." },
   "llmExt_localHelp": { "message": "Use an LLM running on your computer, such as Ollama or LM Studio. The Ollama and LM Studio buttons fill in the URL. Only localhost, 127.0.0.1, and [::1] URLs are allowed. No API key is required." },
@@ -120,11 +187,23 @@
   "extDescription": {
     "message": "Title & Abstract Screening Support Tool"
   },
-  "auth_loginWithGoogle": {
-    "message": "Sign in with Google"
+  "signInConsent_title": {
+    "message": "Data this app handles"
   },
-  "auth_loginWithGoogleShort": {
-    "message": "Sign in with Google"
+  "signInConsent_body": {
+    "message": "Your Google account email address is used to record who made each decision and to check who a project is shared with. When you use full-text PDF search, your email address is also sent to Unpaywall and OpenAlex, as their terms require. Project spreadsheets, Drive folders, imported PDFs, and decision records are stored in, read from, and written to your and your team's Google Drive and Sheets. Nothing is sent to the developer's servers. What AI features send is confirmed separately before you use them."
+  },
+  "signInConsent_privacyLink": {
+    "message": "Privacy Policy"
+  },
+  "signInConsent_loginButton": {
+    "message": "Agree and sign in with Google"
+  },
+  "signInConsent_accept": {
+    "message": "Agree and continue"
+  },
+  "signInConsent_saveFailed": {
+    "message": "Could not record your consent. Please try again."
   },
   "auth_loginFailed": {
     "message": "Login failed: $1",
@@ -1760,6 +1839,9 @@
   },
   "guide_topic_settings": {
     "message": "Settings"
+  },
+  "guideExt_topic_settings_ai_consent": {
+    "message": "Consent before sending data to AI"
   },
   "guideExt_topic_ml": {
     "message": "ML screening"
@@ -4592,6 +4674,9 @@
   },
   "ftPage_noProject": {
     "message": "No project is set. Please open a project in the side panel first."
+  },
+  "ftPage_signInConsentRequired": {
+    "message": "You have not yet confirmed how this app handles your data. Open the side panel, confirm, and then reopen this page."
   },
   "ftPage_refNotFound": {
     "message": "Could not find ref_id \"$1\".",

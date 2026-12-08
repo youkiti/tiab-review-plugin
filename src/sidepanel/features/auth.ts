@@ -3,6 +3,8 @@
  * initApp, handleLogin, handleLogout, showProjectSection
  */
 
+import { AI_DATA_CONSENT_STORAGE_KEY } from '../../lib/ai-data-consent';
+import { SIGN_IN_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_VERSION, loadSignInDataConsent, saveSignInDataConsent, isCurrentSignInDataConsent } from '../../lib/sign-in-data-consent';
 import { dom } from '../dom';
 import { state } from '../state';
 import { showLoading, showStatus, showToast } from '../ui/feedback';
@@ -51,6 +53,22 @@ export async function initApp() {
         // サイレント認証を試行
         try {
             await getAuthToken();
+            const consent = await loadSignInDataConsent().catch(() => null);
+            if (!isCurrentSignInDataConsent(consent)) {
+                let accepted = false;
+                try {
+                    const { openSignInConsentDialog } = await import(/* webpackChunkName: "sign-in-consent" */ '../ui/sign-in-consent-dialog');
+                    accepted = await openSignInConsentDialog(document);
+                } catch {
+                    // 読み込めないときも未同意として扱う
+                }
+                if (!accepted) {
+                    await platform().clearAuth();
+                    showLoginView();
+                    showLoading(false);
+                    return;
+                }
+            }
             // 成功したらプロジェクト選択画面へ
             await showProjectSection();
         } catch {
@@ -71,6 +89,12 @@ export async function handleLogin() {
         showLoading(true);
         // ログインボタンのクリック（ユーザー操作）起点なので interactive=true。
         // Web版はここで初めて認可ポップアップを開く（読み込み時のサイレント試行では開かない）。
+        try {
+            await saveSignInDataConsent({ version: SIGN_IN_DATA_CONSENT_VERSION, acceptedAt: new Date().toISOString() });
+        } catch {
+            showStatus(t('signInConsent_saveFailed'), 'error');
+            return;
+        }
         await getAuthToken(true);
         await showProjectSection();
     } catch (error) {
@@ -96,7 +120,9 @@ export async function handleLogout() {
         showLoading(true);
 
         // ストレージと認証トークンをクリア
+        const consents = await platform().storageGet([AI_DATA_CONSENT_STORAGE_KEY, SIGN_IN_DATA_CONSENT_STORAGE_KEY]);
         await platform().storageClear();
+        await platform().storageSet(consents);
         await platform().clearAuth();
 
         // 状態をリセット（Store経由で両方に同期）

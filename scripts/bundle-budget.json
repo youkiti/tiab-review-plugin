@@ -2,20 +2,20 @@
   "version": 1,
   "entries": {
     "sidepanel/sidepanel": {
-      "measuredBytes": 322676,
-      "maxBytes": 325903
+      "measuredBytes": 324045,
+      "maxBytes": 327286
     },
     "app": {
-      "measuredBytes": 444412,
-      "maxBytes": 448857
+      "measuredBytes": 451235,
+      "maxBytes": 455748
     },
     "fulltext/fulltext": {
-      "measuredBytes": 634325,
-      "maxBytes": 640669
+      "measuredBytes": 634290,
+      "maxBytes": 640633
     },
     "pdf-image-only": {
-      "measuredBytes": 1101340,
-      "maxBytes": 1112354
+      "measuredBytes": 1101031,
+      "maxBytes": 1112042
     }
   }
 }
