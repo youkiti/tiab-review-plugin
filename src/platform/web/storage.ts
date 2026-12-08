@@ -26,7 +26,9 @@ export async function storageRemove(keys: string | string[]): Promise<void> {
     for (const key of Array.isArray(keys) ? keys : [keys]) localStorage.removeItem(PREFIX + key);
 }
 
-/** このアプリの localStorage 領域（'tiab:' プレフィックス付きキー）をすべて削除する */
-export async function storageClear(): Promise<void> {
-    Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
+/** このアプリの localStorage 領域から、keep に挙げたキー以外を削除する */
+export async function storageClear(keep: string[] = []): Promise<void> {
+    Object.keys(localStorage)
+        .filter(k => k.startsWith(PREFIX) && !keep.includes(k.slice(PREFIX.length)))
+        .forEach(k => localStorage.removeItem(k));
 }

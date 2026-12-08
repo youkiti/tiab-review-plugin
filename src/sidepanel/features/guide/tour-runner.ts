@@ -13,6 +13,7 @@ const runner = createTourRunner({
     computeConditions: computeGuideConditions,
     platformContext: currentGuidePlatform,
     modal: { backdropId: 'modal-backdrop', contentSelector: '.modal-content', footerSelector: '.modal-footer' },
+    extraModals: [{ backdropId: 'ai-data-consent', contentSelector: '.consent-panel', footerSelector: '.consent-actions' }],
 });
 
 /** ツアーを始める。実行中のツアーがあれば置き換える。fromStepId を渡すとその手順から始める。 */

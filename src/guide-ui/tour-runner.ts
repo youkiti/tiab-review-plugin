@@ -44,6 +44,8 @@ export interface TourRunnerHost {
      * content・footer は backdrop の中を探すセレクタ（カードをダイアログのボタンに重ねないために使う）。
      */
     modal: { backdropId: string; contentSelector: string; footerSelector: string };
+    /** 追加のダイアログ。modal の後に、指定順で表示中のものを探す */
+    extraModals?: Array<{ backdropId: string; contentSelector: string; footerSelector: string }>;
     /**
      * 真なら、対象の下にも上にも収まらないとき、カードを対象の横に置く（幅の広い画面で、縦に長い対象を覆わないため）。
      * 省略時は偽。サイドパネルは幅が狭いので使わない。
@@ -199,8 +201,13 @@ export function createTourRunner(host: TourRunnerHost): TourRunner {
         if (!running || !step || !card || !highlight || !block) return;
 
         const target = findTarget(step.target);
-        const rectOf = (selector: string): DOMRect | undefined =>
-            document.getElementById(host.modal.backdropId)?.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
+        const modal = [host.modal, ...(host.extraModals ?? [])].find(candidate => {
+            const element = document.getElementById(candidate.backdropId);
+            return element !== null && isVisible(element);
+        });
+        const backdrop = modal ? document.getElementById(modal.backdropId) : null;
+        const rectOf = (selector: string | undefined): DOMRect | undefined =>
+            selector ? backdrop?.querySelector<HTMLElement>(selector)?.getBoundingClientRect() : undefined;
         const waitingText = card.querySelector<HTMLElement>('.guide-tour-waiting');
         const viewportWidth = document.documentElement.clientWidth;
         const viewportHeight = window.innerHeight;
@@ -210,8 +217,7 @@ export function createTourRunner(host: TourRunnerHost): TourRunner {
         const cardWidth = card.offsetWidth;
 
         // ダイアログが開いていて、対象がその中に無いときは「ダイアログ待ち」にする
-        const backdrop = document.getElementById(host.modal.backdropId);
-        const dialogOpen = backdrop !== null && isVisible(backdrop);
+        const dialogOpen = backdrop !== null;
         const waitingForDialog = dialogOpen && !(target && backdrop.contains(target));
         if (waitingForDialog !== modalMode) {
             modalMode = waitingForDialog;
@@ -242,8 +248,8 @@ export function createTourRunner(host: TourRunnerHost): TourRunner {
             highlight.classList.add('hidden');
             block.classList.add('hidden');
             setInert(null);
-            const dialog = rectOf(host.modal.contentSelector);
-            const footer = rectOf(host.modal.footerSelector);
+            const dialog = rectOf(modal?.contentSelector);
+            const footer = rectOf(modal?.footerSelector);
             const viewport = { width: viewportWidth, height: viewportHeight };
             // 小さい表示の寸法は、クラスを付けて測ってから元に戻す（描画の前に済むので見えない）
             const normalSize = { width: card.offsetWidth, height: card.offsetHeight };
@@ -278,7 +284,7 @@ export function createTourRunner(host: TourRunnerHost): TourRunner {
                 card!.classList.add('guide-tour-card--compact');
                 const compactCard = { width: card!.offsetWidth, height: card!.offsetHeight };
                 card!.classList.remove('guide-tour-card--compact');
-                const footer = rectOf(host.modal.footerSelector);
+                const footer = rectOf(modal?.footerSelector);
                 const position = computeInDialogCardPosition({
                     ...input, target: input.target, compactCard,
                     footer: footer ? { top: footer.top, bottom: footer.bottom } : null,

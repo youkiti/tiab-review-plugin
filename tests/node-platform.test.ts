@@ -41,3 +41,15 @@ test('認証・通知・バージョン・機能フラグを接続する', async
     assert.equal(p.getVersionString(), 'cli-test');
     assert.deepEqual(p.capabilities, { llm: false, ml: false, fulltext: false, importExport: true, createProject: true });
 });
+
+test('消去時に指定したキーだけを残し、取り消された値は復元しない', async () => {
+    const p = adapter();
+    await p.storageSet({ aiConsent: '同意済み', signInConsent: '同意済み', project: '作業中' });
+    await p.storageRemove('aiConsent');
+    await p.storageClear(['aiConsent', 'signInConsent', 'missing']);
+    assert.deepEqual(await p.storageGet(['aiConsent', 'signInConsent', 'project', 'missing']), {
+        signInConsent: '同意済み',
+    });
+    await p.storageClear([]);
+    assert.deepEqual(await p.storageGet(['signInConsent']), {});
+});

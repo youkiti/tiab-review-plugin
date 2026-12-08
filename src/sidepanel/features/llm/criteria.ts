@@ -42,105 +42,113 @@ function getRetryStatusText(attempt: number, maxRetries: number): string {
         : `Retrying (${attempt}/${maxRetries})...`;
 }
 
+let optimizeInFlight = false;
+
 /**
  * 基準を最適化
  */
 export async function handleOptimizeCriteria() {
-    const protocolText = dom.protocolTextInput.value.trim();
-    if (!protocolText) {
-        showToast(t('llm_protocolRequired'));
-        return;
-    }
-
-    // 選択中のモデルから provider を判定し、必要な API キーを取得
-    const selectedModelId = dom.llmModelSelect.value;
-    const baseConfig = findModelConfig(selectedModelId);
-    if (!baseConfig) {
-        showToast(t('llm_unknownModel', selectedModelId));
-        return;
-    }
-    const selectedProvider = resolveProviderId(selectedModelId, AVAILABLE_MODELS);
-    if (isGeminiDecisionModel(selectedModelId)) {
-        showToast(t('llmExt_geminiDecisionCriteriaUnsupported'));
-        return;
-    }
-    if (selectedProvider === 'typesafe' || (selectedProvider === 'openrouter' && isOpenRouterJevModel(selectedModelId))) {
-        showToast(t('llm_typeSafeCriteriaUnsupported'));
-        return;
-    }
-    const apiKey = await getEffectiveApiKeyForProvider(selectedProvider);
-    if (!apiKey) {
-        showToast(t(missingApiKeyMessageKey(selectedProvider)));
-        return;
-    }
-    if (!(await ensureAiDataConsent(selectedProvider))) {
-        showToast(t('llmExt_aiConsent_declined'));
-        return;
-    }
-
+    if (optimizeInFlight) return;
+    optimizeInFlight = true;
     try {
-        dom.optimizeCriteriaBtn.disabled = true;
-        dom.optimizeStatusDiv.textContent = t('llm_optimizing');
-        dom.optimizeStatusDiv.className = 'optimize-status loading';
-        dom.optimizeStatusDiv.classList.remove('hidden');
+        const protocolText = dom.protocolTextInput.value.trim();
+        if (!protocolText) {
+            showToast(t('llm_protocolRequired'));
+            return;
+        }
 
-        // 選択中モデルの既定設定を取得し、criteria 用に出力上限だけ上書きする
-        const params = {
-            protocolText,
-            model: baseConfig.model,
-            temperature: baseConfig.temperature,
-            topP: baseConfig.topP,
-            thinkingLevel: baseConfig.model === 'gemini-3-flash-preview' ? 'MINIMAL' : baseConfig.thinkingLevel,
-            reasoningEffort: baseConfig.reasoningEffort,
-            maxOutputTokens: 4096,
-            outputLanguage: dom.llmLanguageSelect.value,
-        };
+        // 選択中のモデルから provider を判定し、必要な API キーを取得
+        const selectedModelId = dom.llmModelSelect.value;
+        const baseConfig = findModelConfig(selectedModelId);
+        if (!baseConfig) {
+            showToast(t('llm_unknownModel', selectedModelId));
+            return;
+        }
+        const selectedProvider = resolveProviderId(selectedModelId, AVAILABLE_MODELS);
+        if (isGeminiDecisionModel(selectedModelId)) {
+            showToast(t('llmExt_geminiDecisionCriteriaUnsupported'));
+            return;
+        }
+        if (selectedProvider === 'typesafe' || (selectedProvider === 'openrouter' && isOpenRouterJevModel(selectedModelId))) {
+            showToast(t('llm_typeSafeCriteriaUnsupported'));
+            return;
+        }
+        const apiKey = await getEffectiveApiKeyForProvider(selectedProvider);
+        if (!apiKey) {
+            showToast(t(missingApiKeyMessageKey(selectedProvider)));
+            return;
+        }
+        if (!(await ensureAiDataConsent(selectedProvider))) {
+            showToast(t('llmExt_aiConsent_declined'));
+            return;
+        }
 
-        const result = await convertCriteriaWithProvider(
-            selectedProvider,
-            params,
-            {
-                onRetry: (attempt, maxRetries) => {
-                    dom.optimizeStatusDiv.textContent = getRetryStatusText(attempt, maxRetries);
-                },
-            }
-        );
+        try {
+            dom.optimizeCriteriaBtn.disabled = true;
+            dom.optimizeStatusDiv.textContent = t('llm_optimizing');
+            dom.optimizeStatusDiv.className = 'optimize-status loading';
+            dom.optimizeStatusDiv.classList.remove('hidden');
 
-        // 結果を表示
-        renderOptimizedCriteria(result.criteria, result.screening_prompt);
+            // 選択中モデルの既定設定を取得し、criteria 用に出力上限だけ上書きする
+            const params = {
+                protocolText,
+                model: baseConfig.model,
+                temperature: baseConfig.temperature,
+                topP: baseConfig.topP,
+                thinkingLevel: baseConfig.model === 'gemini-3-flash-preview' ? 'MINIMAL' : baseConfig.thinkingLevel,
+                reasoningEffort: baseConfig.reasoningEffort,
+                maxOutputTokens: 4096,
+                outputLanguage: dom.llmLanguageSelect.value,
+            };
 
-        // 設定を Store 経由で更新する。state.llmConfig は Store が持つ実体をそのまま返すので、
-        // その場で書き換えると未ロード時に initialState の llmConfig を汚し、
-        // ログアウト後の初期値に前のプロジェクトの基準が残る。必ずコピーを渡す。
-        syncSetLlmConfig({
-            ...state.llmConfig,
-            llm_criteria: result.criteria,
-            llm_screening_prompt: result.screening_prompt,
-            llm_protocol_text: protocolText,
-        });
+            const result = await convertCriteriaWithProvider(
+                selectedProvider,
+                params,
+                {
+                    onRetry: (attempt, maxRetries) => {
+                        dom.optimizeStatusDiv.textContent = getRetryStatusText(attempt, maxRetries);
+                    },
+                }
+            );
 
-        dom.optimizeStatusDiv.textContent = t('llm_optimizeComplete');
-        dom.optimizeStatusDiv.className = 'optimize-status success';
+            // 結果を表示
+            renderOptimizedCriteria(result.criteria, result.screening_prompt);
 
-        // ボタンを薄い色に変更（確定済み状態）
-        dom.optimizeCriteriaBtn.classList.add('confirmed');
+            // 設定を Store 経由で更新する。state.llmConfig は Store が持つ実体をそのまま返すので、
+            // その場で書き換えると未ロード時に initialState の llmConfig を汚し、
+            // ログアウト後の初期値に前のプロジェクトの基準が残る。必ずコピーを渡す。
+            syncSetLlmConfig({
+                ...state.llmConfig,
+                llm_criteria: result.criteria,
+                llm_screening_prompt: result.screening_prompt,
+                llm_protocol_text: protocolText,
+            });
 
-        // 保存ボタンを表示
-        dom.saveCriteriaBtn.classList.remove('hidden');
+            dom.optimizeStatusDiv.textContent = t('llm_optimizeComplete');
+            dom.optimizeStatusDiv.className = 'optimize-status success';
 
-        // 基準とプロンプトを差し替えると config_hash が変わって別 Run になるが、
-        // 代入では input イベントが飛ばないため件数表示が更新されない。明示的に再計算する。
-        // 件数表示の再計算に失敗しても最適化自体は成功しているので、エラー表示には倒さない
-        await updateBatchTargetCount().catch(err =>
-            console.error('[handleOptimizeCriteria] Failed to refresh batch target count:', err)
-        );
-        emitGuideEvent('ai-criteria-optimized');
-    } catch (error) {
-        console.error('[handleOptimizeCriteria] Error:', error);
-        dom.optimizeStatusDiv.textContent = t('llm_optimizeError', (error as Error).message);
-        dom.optimizeStatusDiv.className = 'optimize-status error';
+            // ボタンを薄い色に変更（確定済み状態）
+            dom.optimizeCriteriaBtn.classList.add('confirmed');
+
+            // 保存ボタンを表示
+            dom.saveCriteriaBtn.classList.remove('hidden');
+
+            // 基準とプロンプトを差し替えると config_hash が変わって別 Run になるが、
+            // 代入では input イベントが飛ばないため件数表示が更新されない。明示的に再計算する。
+            // 件数表示の再計算に失敗しても最適化自体は成功しているので、エラー表示には倒さない
+            await updateBatchTargetCount().catch(err =>
+                console.error('[handleOptimizeCriteria] Failed to refresh batch target count:', err)
+            );
+            emitGuideEvent('ai-criteria-optimized');
+        } catch (error) {
+            console.error('[handleOptimizeCriteria] Error:', error);
+            dom.optimizeStatusDiv.textContent = t('llm_optimizeError', (error as Error).message);
+            dom.optimizeStatusDiv.className = 'optimize-status error';
+        } finally {
+            dom.optimizeCriteriaBtn.disabled = false;
+        }
     } finally {
-        dom.optimizeCriteriaBtn.disabled = false;
+        optimizeInFlight = false;
     }
 }
 
