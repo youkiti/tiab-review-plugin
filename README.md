@@ -302,6 +302,7 @@ threshold=0.5 固定（TypeSafe `jev-1.14.0` は0.3を主とし0.5を併記、`g
 | `claude-haiku-5-5` (Anthropic, 採用) | effort low（アプリの設定） | 95.7% | 31.1% | 91.9% | 258 | 約 $0.29 |
 | `claude-sonnet-5-5` (Anthropic, 同梱の基準未達・注記して同梱) | effort low（アプリの設定） | 87.5% | 65.5% | 86.9% | 392 | 約 $5.53 |
 | `gemini-decision-1`（採用） | 総合 Noul 1問 / **閾値0.15**（括弧内0.3） | 96.1%（92.5%） | 46.1%（56.9%） | 94.0%（91.4%） | ≈280 | 約 $0.05 |
+| `gemini-decision-2`（参考・採用見送り） | 総合 Noul 1問 / **閾値0.15**（括弧内0.3） | 95.4%（94.3%） | 48.3%（57.1%） | 93.5%（93.1%） | ≈260 | 約 $0.05 |
 
 **所見**:
 - `gemini-decision-1` は閾値0.15で Recall 96.1% / Specificity 81.7% / Precision 46.1%、見落とし11件。
@@ -309,6 +310,9 @@ threshold=0.5 固定（TypeSafe `jev-1.14.0` は0.3を主とし0.5を併記、`g
   入力約470トークン/件・出力0、depression 1,993件で $0.094（約 $0.05/1K件）。
   評価は総合1問で、アプリは要素別の問いも送るため入力コストは増えます。
   [評価・実装・元データへのリンク](experiments/gemini-decision-1/report.md)を参照してください。
+- `gemini-decision-2`（2026-12-16）は Decision 1 と同じ条件で評価し、採用しないと決めた。閾値0.15で Recall 95.4% / Specificity 83.3% / Precision 48.3%、見落とし13件（Decision 1 は11件）。
+  閾値0.3では94.3% / 88.4% / 57.1%、見落とし16件。ROC AUC は0.963。同じ閾値では Decision 1 より除外寄りで、誤って残す件数は減るが、アプリの初期値0.15での見落としは増える。
+  単価は Decision 1 と同じで、depression 1,993件で $0.090。詳細は [experiments/gemini-decision-2/README.md](experiments/gemini-decision-2/README.md)。
 - `gemini-3.7-flash` は入力/出力単価が前世代比半額（2026-12-31まで、以降は同額に改定予定）だが、Recall は 91.1%（最良条件）に留まり前世代・現行デフォルトのいずれにも届かず却下。thinking を上げても Recall はほぼ動かずコストだけ増える。詳細は [experiments/gemini-3.7-flash/report.md](experiments/gemini-3.7-flash/report.md)。
 - `gemini-3.8-flash` は $0.98/1K件と B4 の 0.58 倍まで安くなった（思考トークンが 3.7 LOW の約1/5）が、Recall は 88.9% と 4 世代で最低。「Recall↓・Precision↑（除外方向へ寄る）」の傾向が最も強く出ており却下。threshold を 0.05 まで下げれば Recall 97.5% に届くが Precision が 38.9% まで落ち、同 Recall 帯の B4（96.1% / 53.4%）に劣る。詳細は [experiments/gemini-3.8-flash/report.md](experiments/gemini-3.8-flash/report.md)。
 - `jev-1.14.0`（TypeSafe、2026-10）は、確率を直接返す System One API に「組み入れるべきか」の Noul 1問を投げ、拡張の既定閾値 **0.3 で固定**して評価した（過去モデルとの比較のため 0.5 も併記）。depression では Recall 96.8% / Specificity 72.6% / Precision 36.6% / Fβ(7) 93.7%。Precision は B4（53.4%）に劣る。閾値0.5なら Recall 92.9% / Specificity 85.6% / Precision 51.3% / Fβ(7) 91.4%。確率は0〜1に広く分布し、ROC AUC は0.959（1.13.0は0.956）、陽性280件中219件が0.9以上（1.13.0は208件）。Recall 95%を保つ最大閾値は0.4（Precision 44.6%、WSS@95 65.0%）。CQ1〜5 の結果は下の「全データセット Recall」を参照。1件あたり出力20トークン、入力平均は depression 723・CQ 947〜1,214トークン。応答時間の中央値は並列64で約150〜180ms（149〜183ms、depression 165ms）、全6データセット18,638件で失敗0件。OpenRouter 経由の単価（入力 $0.042/100万トークン、出力無料）で換算すると depression 約 $0.03/1K件、CQ 約 $0.04〜0.05/1K件。詳細は [experiments/typesafe-jev/report.md](experiments/typesafe-jev/report.md)。1.13.0 の評価記録は [experiments/typesafe-jev/report-jev-1.13.0.md](experiments/typesafe-jev/report-jev-1.13.0.md) に残してある。
@@ -351,20 +355,22 @@ OpenRouter 経由で利用できる主要 LLM をベースラインと同一プ�
 
 ### 全データセット Recall (最良条件比較)
 
-| データセット | n | 陽性率 | `gemini-3-flash-preview` (B4) | `gemini-3.1-flash-lite` (GA) | `jev-1.14.0` (TypeSafe, 閾値0.3) | `claude-haiku-5-5` (Anthropic) | `gemini-decision-1` 閾値0.15（0.3） |
-|---|---|---|---|---|---|---|---|
-| depression | 1,993 | 14.1% | 96.1% | 93.6% | **96.8%** | 95.7% | 96.1%（92.5%） |
-| cq1 | 5,628 | 2.0% | **99.1%** | 83.2% | 96.5% | 79.6% | 99.1%（95.6%） |
-| cq2 | 3,400 | 0.5% | **100.0%** | 100.0% | 100.0% | 100.0% | 100.0%（100.0%） |
-| cq3 | 1,038 | 1.5% | **100.0%** | 87.5% | 87.5% | 93.8% | 100.0%（93.8%） |
-| cq4 | 4,326 | 1.7% | **100.0%** | 98.6% | 100.0% | 97.2% | 100.0%（98.6%） |
-| cq5 | 2,253 | 1.8% | 97.6% | 97.6% | 97.6% | **100.0%** | 97.6%（97.6%） |
-| CQ1〜5 合算 | 16,645 | 1.6% | **99.2%** | 91.1% | 97.3% | 90.0% | 99.2%（96.9%） |
-| wilson | 3,451 | 5.0% | N/A | 45.7% | 未実施 | 未実施 | 未実施 |
+| データセット | n | 陽性率 | `gemini-3-flash-preview` (B4) | `gemini-3.1-flash-lite` (GA) | `jev-1.14.0` (TypeSafe, 閾値0.3) | `claude-haiku-5-5` (Anthropic) | `gemini-decision-1` 閾値0.15（0.3） | `gemini-decision-2`（採用見送り）閾値0.15（0.3） |
+|---|---|---|---|---|---|---|---|---|
+| depression | 1,993 | 14.1% | 96.1% | 93.6% | **96.8%** | 95.7% | 96.1%（92.5%） | 95.4%（94.3%） |
+| cq1 | 5,628 | 2.0% | **99.1%** | 83.2% | 96.5% | 79.6% | 99.1%（95.6%） | 98.2%（92.0%） |
+| cq2 | 3,400 | 0.5% | **100.0%** | 100.0% | 100.0% | 100.0% | 100.0%（100.0%） | 100.0%（100.0%） |
+| cq3 | 1,038 | 1.5% | **100.0%** | 87.5% | 87.5% | 93.8% | 100.0%（93.8%） | 100.0%（100.0%） |
+| cq4 | 4,326 | 1.7% | **100.0%** | 98.6% | 100.0% | 97.2% | 100.0%（98.6%） | 100.0%（100.0%） |
+| cq5 | 2,253 | 1.8% | 97.6% | 97.6% | 97.6% | **100.0%** | 97.6%（97.6%） | 97.6%（97.6%） |
+| CQ1〜5 合算 | 16,645 | 1.6% | **99.2%** | 91.1% | 97.3% | 90.0% | 99.2%（96.9%） | 98.8%（96.1%） |
+| wilson | 3,451 | 5.0% | N/A | 45.7% | 未実施 | 未実施 | 未実施 | 未実施 |
 
 - `gemini-decision-1` は閾値0.15で CQ1〜5 合算 Recall 99.2%（見落とし2件）、Specificity 56.3%、Precision 3.5%。
   閾値0.3では Recall 96.9%（見落とし8件）、Specificity 68.8%、Precision 4.7%です。
   数値は[評価レポートと元レジャ](experiments/gemini-decision-1/report.md)によります。
+- `gemini-decision-2` は閾値0.15で CQ1〜5 合算 Recall 98.8%（見落とし3件）、Specificity 65.9%、Precision 4.4%。
+  閾値0.3では Recall 96.1%（見落とし10件、うち cq1 9件）、Specificity 74.0%、Precision 5.5%です。採用は見送りました（[比較](experiments/gemini-decision-2/README.md)）。
 
 - B4・flash-lite・Haiku の列は閾値0.5、TypeSafe の列は閾値0.3 の値。`claude-sonnet-5-5` は depression で同梱の採用基準を満たさなかったため CQ1〜5 を評価していない。CQ1〜5 合算は5データセットの混同行列を足したマイクロ平均で、B4 の合算は各 CQ の Recall と陽性数から逆算した値（257/259）。
 - `jev-1.14.0` は CQ1〜5 合算で Recall 97.3%（252/259、見落とし7件）となり、既定モデルの置き換え基準（Recall ≥ 95%）にも届いた。ただし既定モデルは変更していない。flash-lite GA（91.1%）を上回るが、B4（99.2%）には届かない。見落としは cq1 4件・cq3 2件・cq5 1件で、cq2・cq4 は0件。1.13.0から合算 Recall は94.98%→97.3%、主に cq1 が91.2%→96.5%へ改善した一方、合算 Specificity は67.2%→64.8%、Precision は4.4%→4.2%となった（flash-lite GA はそれぞれ71.7%、4.8%）。cq2（陽性17件）・cq3（陽性16件）は見落とし1件で Recall が約6pt 動く。
