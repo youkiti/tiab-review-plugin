@@ -359,6 +359,32 @@
             color: var(--text-secondary);
         }
 
+        /* Paper and citation */
+        .paper {
+            padding: 80px 0;
+        }
+
+        .paper h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 32px;
+        }
+
+        .paper p {
+            margin-bottom: 16px;
+        }
+
+        .paper .citation {
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--primary);
+            overflow-wrap: anywhere;
+        }
+
+        .paper a {
+            color: var(--primary-dark);
+        }
+
         .step-note {
             font-size: 0.9rem;
             color: var(--text-secondary);
@@ -460,6 +486,9 @@
                 </a>
                 <a href="#features">
                     <span class="ja">機能を見る</span><span class="lang-sep"> / </span><span class="en">Features</span>
+                </a>
+                <a href="#paper">
+                    <span class="ja">論文と引用方法</span><span class="lang-sep"> / </span><span class="en">Paper and Citation</span>
                 </a>
                 <a href="https://github.com/youkiti/tiab-review-plugin">GitHub</a>
             </div>
@@ -666,6 +695,29 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- 数値と書誌の出典は論文（arXiv:2604.08602 の v2）。README の「引用」と揃える -->
+    <section class="paper" id="paper">
+        <div class="container">
+            <h2 class="bilingual">
+                <span class="ja">論文と引用方法</span>
+                <span class="en">Paper and Citation</span>
+            </h2>
+            <p class="bilingual">
+                <span class="ja">本ツールの設計と評価をまとめた論文を arXiv で公開しています。AI（Gemini 3.0 Flash）によるタイトル・抄録スクリーニングは、5つの公開データセットで、感度が 94〜100%、適合度が 2〜15% でした。論文では、全文スクリーニングの判定の正確さは評価していません。</span>
+                <span class="en">Our paper on the design and evaluation of this tool is available on arXiv. On five public
+                    datasets, title and abstract screening with AI (Gemini 3.0 Flash) achieved a recall of 94% to 100%
+                    and a precision of 2% to 15%. The paper does not evaluate the accuracy of full-text
+                    screening.</span>
+            </p>
+            <p class="bilingual">
+                <span class="ja">本ツールを使った研究では、次の論文を引用し、使った版を記載してください。</span>
+                <span class="en">If you use this tool in your research, please cite the following paper and state the
+                    version you used.</span>
+            </p>
+            <p class="citation">Kataoka Y, Banno M, Kyo M, Nakao S, Sato T, Taito S, Takayama T, Tsuge T, Tsujimoto Y, So R, Furukawa TA. TiAb Review Plugin: A Browser-Based Tool for AI-Assisted Study Selection in Systematic Reviews. arXiv. 2026. doi:<a href="https://doi.org/10.48550/arXiv.2604.08602" target="_blank" rel="noopener">10.48550/arXiv.2604.08602</a></p>
         </div>
     </section>
 

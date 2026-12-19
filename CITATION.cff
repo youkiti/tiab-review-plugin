@@ -54,6 +54,36 @@ date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/youkiti/tiab-review-plugin"
 url: "https://youkiti.github.io/tiab-review-plugin/"
+preferred-citation:
+  type: article
+  title: "TiAb Review Plugin: A Browser-Based Tool for AI-Assisted Study Selection in Systematic Reviews"
+  authors:
+    - family-names: Kataoka
+      given-names: Yuki
+    - family-names: Banno
+      given-names: Masahiro
+    - family-names: Kyo
+      given-names: Michihito
+    - family-names: Nakao
+      given-names: Shuri
+    - family-names: Sato
+      given-names: Tomoo
+    - family-names: Taito
+      given-names: Shunsuke
+    - family-names: Takayama
+      given-names: Tomohiro
+    - family-names: Tsuge
+      given-names: Takahiro
+    - family-names: Tsujimoto
+      given-names: Yasushi
+    - family-names: So
+      given-names: Ryuhei
+    - family-names: Furukawa
+      given-names: "Toshi A."
+  journal: "arXiv"
+  year: 2026
+  doi: 10.48550/arXiv.2604.08602
+  url: "https://arxiv.org/abs/2604.08602"
 keywords:
   - systematic review
   - citation screening
