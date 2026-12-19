@@ -602,9 +602,13 @@ Cochrane Colloquium 2026, Kraków, Poland. Tuesday Poster Session, 2026-12-08.
 
 ## 引用 / Citation
 
-GitHub のリポジトリ画面の「Cite this repository」で、[CITATION.cff](CITATION.cff) の引用形式（BibTeX・APA）を取得できます。Zenodo の concept DOI（全版を束ねる DOI）は [10.5281/zenodo.24155858](https://doi.org/10.5281/zenodo.24155858) です。論文には、使った TiAb Review Plugin の版（判定を記録した版の最小から最大）を書いてください。論文用テキスト（Methods）はその範囲を自動で書きます。
+本ツールを使った研究では、次の論文を引用してください。 / If you use this tool in your research, please cite the following paper.
 
-To cite this software, use "Cite this repository" on the GitHub page, which reads [CITATION.cff](CITATION.cff) (BibTeX and APA). The Zenodo concept DOI, which covers all versions, is [10.5281/zenodo.24155858](https://doi.org/10.5281/zenodo.24155858). In your paper, give the TiAb Review Plugin version or version range you used; the generated manuscript text (Methods) writes the range automatically.
+> Kataoka Y, Banno M, Kyo M, Nakao S, Sato T, Taito S, Takayama T, Tsuge T, Tsujimoto Y, So R, Furukawa TA. TiAb Review Plugin: A Browser-Based Tool for AI-Assisted Study Selection in Systematic Reviews. arXiv. 2026. doi:[10.48550/arXiv.2604.08602](https://doi.org/10.48550/arXiv.2604.08602)
+
+GitHub のリポジトリ画面の「Cite this repository」で、この論文の引用形式（BibTeX・APA）を取得できます。ソフトウェアそのものの著者・版の情報は [CITATION.cff](CITATION.cff) にあります。Zenodo の concept DOI（全版を束ねる DOI）は [10.5281/zenodo.24155858](https://doi.org/10.5281/zenodo.24155858) です。論文には、使った TiAb Review Plugin の版（判定を記録した版の最小から最大）を書いてください。論文用テキスト（Methods）はその範囲を自動で書きます。
+
+Use "Cite this repository" on the GitHub page to copy this citation (BibTeX and APA). The authors and version of the software itself are in [CITATION.cff](CITATION.cff). The Zenodo concept DOI, which covers all versions, is [10.5281/zenodo.24155858](https://doi.org/10.5281/zenodo.24155858). In your paper, give the TiAb Review Plugin version or version range you used; the generated manuscript text (Methods) writes the range automatically.
 
 ## 変更履歴 / Changelog
 
