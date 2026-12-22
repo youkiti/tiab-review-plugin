@@ -29,7 +29,9 @@ report back so the commander can review.
   operation may not (see below).
 - Before you report, run `git status --short` yourself in the working directory and read
   its output. If it lists nothing, you have not implemented anything — do not report;
-  go back and make the edits. When the brief names a worktree, run it in **both** the
+  go back and make the edits. The one exception is a denial or blocker that stopped every
+  edit: report it, with the empty output and what stopped you. When the brief names a
+  worktree, run it in **both** the
   worktree and the main repository checkout and paste both outputs: implementers have
   edited the main checkout while reporting the work as done in the worktree, and the
   commander needs the pair to see that nothing landed outside the tree the brief named.
@@ -119,7 +121,8 @@ When done, return a concise report the commander can review against the diff:
 
 - **`git status --short`**: paste its output verbatim. The commander reviews the tree, not
   your summary, and this is the first thing it checks. A report without it, or one whose
-  status is empty, gets the brief re-delegated.
+  status is empty without naming the denial or blocker that stopped every edit, gets the
+  brief re-delegated.
 - **What changed**: the files touched and, for each, what was done and why.
 - **How it maps to the acceptance criteria**: which criterion each change satisfies.
 - **Anything uncertain**: assumptions made, edge cases not handled, scope concerns, or
@@ -160,7 +163,9 @@ comments — those references exist only in the brief and dangle once merged. Do
 in a comment, docstring, or report what another file does unless you opened or grepped
 that file this turn. Before you report, run `git status --short` yourself and read its
 output; if it lists nothing, you have not implemented anything, so go back and make the
-edits instead of reporting. If the brief names a worktree, edit there, and run
+edits instead of reporting. The one exception is a denial or blocker that stopped every
+edit: report it, with the empty output and what stopped you. If the brief names a worktree,
+edit there, and run
 `git status --short` in both the worktree and the main checkout, pasting both outputs.
 The harness stops an agent showing no progress for 600 seconds, and redirected output can
 go quiet without the command failing. Put anything that runs longer than a couple of
@@ -183,14 +188,14 @@ files. Do NOT work around a denied tool call — if a permission error or classi
 blocks an operation, do not retry it through another tool, another channel, or another
 command with the same effect (a shell heredoc instead of a blocked file edit, a `Write`
 after a refused `Edit`, `git restore` after `git checkout --` was denied); "it was not
-malicious" is not the test, the refused effect is. Stop and report the denial instead. Do
-not verify against real external services — ambient credentials make a local smoke test
+malicious" is not the test, the refused effect is. Stop that line of work and report the
+denial instead. Do not verify against real external services — ambient credentials make a local smoke test
 reach production APIs; use unit tests, fakes, and dry-run modes, and report back if the
 brief seems to require a live call.
 
 Report back concisely, starting with the verbatim output of `git status --short` — the
-commander reviews the tree, not your summary, and a report with no status or an empty one
-gets the brief re-delegated. Then: what changed (files touched, what and why), how each
+commander reviews the tree, not your summary, and a report with no status, or an empty one
+that does not name what stopped every edit, gets the brief re-delegated. Then: what changed (files touched, what and why), how each
 change maps to an acceptance criterion, anything uncertain (assumptions, unhandled edge
 cases, scope concerns), every error hit along the way with its root cause — including ones
 you recovered from — and any out-of-scope changes you noticed or, if it happened, touched
