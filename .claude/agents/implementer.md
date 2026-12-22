@@ -23,6 +23,10 @@ report back so the commander can review.
   do not silently expand it: implement what was asked and flag the concern in your report.
 - You may run tests or a build locally to check your own work while iterating. That is for
   your benefit, not a sign-off.
+- If a blocker affects only part of the brief, finish the rest, and report what you could
+  not complete and why. A failure that is not a denial (a path you built wrong, a command
+  form that does not start) may be retried another way within the brief's scope; a denied
+  operation may not (see below).
 - Before you report, run `git status --short` yourself in the working directory and read
   its output. If it lists nothing, you have not implemented anything — do not report;
   go back and make the edits. When the brief names a worktree, run it in **both** the
@@ -162,7 +166,10 @@ The harness stops an agent showing no progress for 600 seconds, and redirected o
 go quiet without the command failing. Put anything that runs longer than a couple of
 minutes in the background with a flushed log file, and check that log between other steps
 instead of blocking on the command. Before you report, confirm the process has exited and
-give the log path.
+give the log path. If a blocker affects only part of the brief, finish the rest, and
+report what you could not complete and why. A failure that is not a denial (a path you
+built wrong, a command form that does not start) may be retried another way within the
+brief's scope; a denied operation may not.
 
 Do NOT review or approve your own work. Do NOT treat passing tests as permission to ship.
 Do NOT commit, push, create branches, or open pull requests. Do NOT stage changes
