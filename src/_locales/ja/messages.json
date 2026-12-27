@@ -4631,6 +4631,15 @@
   "ftPage_noteDraftKept": {
     "message": "メモを下書きとして残しました。判定すると保存されます"
   },
+  "ftPage_noteQuoteBtn": {
+    "message": "選択した文をメモへ"
+  },
+  "ftPage_noteQuoteTitle": {
+    "message": "PDFで選んだ文を、PDFのページ番号付きでメモの末尾に入れます"
+  },
+  "ftPage_noteQuoteEmpty": {
+    "message": "PDFの文を選んでから押してください（スキャンPDFなど、文字を選べない表示では使えません）"
+  },
   "ftPage_reasonNotePlaceholder": {
     "message": "補足メモ（任意・Enterで保存して次へ／Shift+Enterで改行）"
   },

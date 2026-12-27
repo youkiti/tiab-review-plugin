@@ -4631,6 +4631,15 @@
   "ftPage_noteDraftKept": {
     "message": "Note kept as a draft. It is saved when you decide"
   },
+  "ftPage_noteQuoteBtn": {
+    "message": "Add selected text"
+  },
+  "ftPage_noteQuoteTitle": {
+    "message": "Adds the text selected in the PDF to the end of the note, with its PDF page number"
+  },
+  "ftPage_noteQuoteEmpty": {
+    "message": "Select text in the PDF first (not available where text cannot be selected, such as scanned PDFs)"
+  },
   "ftPage_reasonNotePlaceholder": {
     "message": "Optional note (Enter to save and move on / Shift+Enter for a new line)"
   },

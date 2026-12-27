@@ -19,6 +19,7 @@ import { showFeedback } from './page-helpers';
 import { emitGuideEvent } from './guide';
 import { clearNoteDraft, loadNoteDraft, noteDraftKey, resolveNoteText, saveNoteDraft } from './note-draft';
 import type { NoteDraft } from './note-draft';
+import { appendToNote, readPdfSelection } from './note-quote';
 
 interface Dependencies {
     advanceToNext: () => void;
@@ -235,6 +236,11 @@ export function wireDecisionButtons(): void {
         }
     });
 
+    // PDF で選んだ文をメモに入れる。押した瞬間に選択が外れないよう、mousedown の既定の動作を止める。
+    const quoteBtn = document.getElementById('ft-note-quote-btn');
+    quoteBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+    quoteBtn?.addEventListener('click', insertSelectedQuote);
+
     // メモ欄で Enter（改行は Shift+Enter）: メモ込みで保存して次の候補へ。
     // 判定の前なら下書きを残してメモ欄から抜けるだけにし、続けて i / e / m で判定できるようにする。
     //
@@ -259,6 +265,23 @@ export function wireDecisionButtons(): void {
             e.preventDefault();
         }
     });
+}
+
+/** PDF で選んだ文をメモの末尾に足す。判定済みなら手で書いたときと同じくその場で保存する（次へは進まない）。 */
+function insertSelectedQuote(): void {
+    const note = getNoteElement();
+    if (!note || !session.currentRef) return;
+    const quote = readPdfSelection();
+    if (!quote) {
+        showFeedback(t('ftPage_noteQuoteEmpty'), true);
+        return;
+    }
+    note.value = appendToNote(note.value, quote);
+    note.scrollTop = note.scrollHeight;
+    window.getSelection()?.removeAllRanges();
+    // 手で書いたときと同じ経路（下書き・再保存）に乗せる
+    note.dispatchEvent(new Event('input'));
+    note.dispatchEvent(new Event('change'));
 }
 
 /** メモ欄の Enter 確定: 保存して次の候補へ（除外は理由未選択なら保存しない。判定前は下書きのまま抜ける） */

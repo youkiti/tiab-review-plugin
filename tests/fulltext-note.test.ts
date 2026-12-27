@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { setPlatform } from '../src/platform';
 import type { PlatformAdapter } from '../src/platform/types';
 import { clearNoteDraft, loadNoteDraft, noteDraftKey, resolveNoteText, saveNoteDraft } from '../src/fulltext/note-draft';
+import { appendToNote, formatQuote, normalizeQuote } from '../src/fulltext/note-quote';
 import { formatReviewerNotes } from '../src/lib/decision-summary';
 import type { Decision } from '../src/lib/types';
 
@@ -84,4 +85,19 @@ test('reviewer_notes: 組み入れのメモも含め、メモのある判定者�
         '自分: RQ1: p.5 / b: 対象が違う / AI: 基準に合う'
     );
     assert.equal(formatReviewerNotes(new Map(), judges, judges), '');
+});
+
+test('引用: 改行を詰め、日本語どうしには空白を入れず、行末のハイフンは残す', () => {
+    assert.equal(normalizeQuote(' Patients told\ntheir  stories\r\nagain. '), 'Patients told their stories again.');
+    assert.equal(normalizeQuote('語りを\n再構築する'), '語りを再構築する');
+    assert.equal(normalizeQuote('long-\nterm care'), 'long-term care');
+    assert.equal(normalizeQuote('PPS の\nnarrative'), 'PPS の narrative');
+    assert.equal(normalizeQuote(' \n '), '');
+});
+
+test('引用: ページ番号を付け、書きかけのメモの末尾に行を改めて足す', () => {
+    assert.equal(formatQuote('text', 5, 5), 'PDF p.5: “text”');
+    assert.equal(formatQuote('text', 5, 6), 'PDF p.5-6: “text”');
+    assert.equal(appendToNote('', 'x'), 'x');
+    assert.equal(appendToNote('RQ1\n', 'x'), 'RQ1\nx');
 });

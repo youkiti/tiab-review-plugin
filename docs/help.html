@@ -2298,14 +2298,16 @@
                     </li>
                     <li>
                         <span class="ja"><strong>メモ</strong>：判定ボタンの下のメモ欄には、判定の前から書けます。後で抽出しそうな箇所（RQ・ページ・該当箇所）や、判断の根拠を残すのに使えます。
-                            メモは、組み入れ・除外・保留のどれを選んでも判定と一緒に保存され、判定を変えても引き継がれます。PDFの文章は、選択してコピーし、メモ欄に貼り付けられます（文字情報の無いスキャンPDFを除く）。
+                            メモは、組み入れ・除外・保留のどれを選んでも判定と一緒に保存され、判定を変えても引き継がれます。PDFの文を選んで「選択した文をメモへ」を押すと、その文がPDFのページ番号（論文の頁数ではなく、PDFの何枚目か）付きでメモの末尾に入ります。文字を選べないスキャンPDFなどでは使えないので、手で書いてください。
                             改行は<code>Shift+Enter</code>です。<code>Enter</code>は、判定済みなら保存して次の候補へ進み、判定の前ならメモ欄から抜けます（続けて<code>i</code>/<code>e</code>/<code>m</code>で判定できます）。
                             まだ保存していないメモは、使っているブラウザに下書きとして残り、別の文献へ移ってもタブを閉じても消えません（ログアウトすると消えます）。スプレッドシートへ書かれるのは、判定を保存したときです。</span>
                         <span class="en"><strong>Notes</strong>: You can write in the note box below the decision buttons even
                             before deciding, for example passages you may extract later (review question, page, text) or the
                             grounds for your decision. The note is saved together with the decision whether you choose Include,
-                            Exclude or Maybe, and it is kept when you change the decision. You can select and copy text in the
-                            PDF and paste it into the note (except in scanned PDFs without a text layer). Use
+                            Exclude or Maybe, and it is kept when you change the decision. Select text in the
+                            PDF and press "Add selected text" to add it to the end of the note with its PDF page number
+                            (the position in the PDF file, not the journal page). This does not work where text cannot be
+                            selected, such as scanned PDFs; type the note by hand instead. Use
                             <code>Shift+Enter</code> for a new line. <code>Enter</code> saves and moves on if you have already
                             decided; before a decision it leaves the note box, so you can go on to press
                             <code>i</code>/<code>e</code>/<code>m</code>. An unsaved note stays in your browser as a draft, even if

@@ -606,6 +606,19 @@ body {
     resize: vertical;
 }
 
+.ft-note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ft-note-quote-btn {
+    flex: none;
+    padding: 3px 8px;
+    font-size: 12px;
+}
+
 /* 除外理由はリストボックス表示にして、キーボードで上下に選べるようにする */
 .ft-reason-select {
     padding: 4px;

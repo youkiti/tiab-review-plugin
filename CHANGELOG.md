@@ -14,8 +14,8 @@ Bugs that affected decisions, numbers, or what is reported in Methods are listed
 
 ### 画面 / Interface
 
-- フルテキストの判定ページで、組み入れを含むどの判定でもメモを残せるようにした。メモ欄は判定の前から常に出ていて、判定を変えても引き継がれる。保存前のメモはブラウザに下書きとして残る。結果の CSV の末尾に、全判定者のメモを入れた `reviewer_notes` 列を足した（既存の列は変えていない）。AI 判定には影響しない（#388）。
-  You can now keep a note with any decision on the full-text page, including Include. The note box is always shown, even before you decide, and the note is kept when you change the decision. Unsaved notes stay in the browser as drafts. The full-text results CSV gains a final `reviewer_notes` column with every judge's note (existing columns are unchanged). AI screening is unaffected (#388).
+- フルテキストの判定ページで、組み入れを含むどの判定でもメモを残せるようにした。メモ欄は判定の前から常に出ていて、判定を変えても引き継がれる。保存前のメモはブラウザに下書きとして残る。PDF で選んだ文を、PDF のページ番号付きでメモに入れるボタンも足した。結果の CSV の末尾に、全判定者のメモを入れた `reviewer_notes` 列を足した（既存の列は変えていない）。AI 判定には影響しない（#388）。
+  You can now keep a note with any decision on the full-text page, including Include. The note box is always shown, even before you decide, and the note is kept when you change the decision. Unsaved notes stay in the browser as drafts. A new button adds the text selected in the PDF to the note with its PDF page number. The full-text results CSV gains a final `reviewer_notes` column with every judge's note (existing columns are unchanged). AI screening is unaffected (#388).
 
 ### 文書 / Documentation
 
