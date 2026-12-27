@@ -161,6 +161,7 @@ TiAbスクリーニング画面の「合議モード」チェックボックス�
 **未解消の不一致件数**（`unresolved`）を基準にする。全て裁定済みなら警告を出さない。
 CSVエクスポートには `conflict` / `reason_conflict` / `adjudicated` / `adjudicated_by` / `adjudication_memo` 列を追加している。
 `adjudication_memo` は既存列の位置を保つため、`identification_route` の後に末尾追加する。
+その後ろの `reviewer_notes`（Issue #388）は、集計に含めた判定者のメモを判定によらず「名前: メモ」で連結した列（`formatReviewerNotes()`）。`note` 列は従来どおり除外のメモだけ。
 
 #### フルテキスト判定画面（PDFウィンドウ）の「他レビュアーの判定」
 

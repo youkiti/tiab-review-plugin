@@ -245,3 +245,19 @@ export function formatDecisionNotes(byReviewer: Map<string, Decision>, reviewerK
     }
     return parts.join(' / ');
 }
+
+/**
+ * 全文の結果 CSV の reviewer_notes 列。判定によらず、メモのある判定者を「名前: メモ」で連結する。
+ * judges と labels は同じ並び（CSV の判定者列と同じ）で渡す。
+ */
+export function formatReviewerNotes(
+    byReviewer: Map<string, Decision>,
+    judges: readonly string[],
+    labels: readonly string[]
+): string {
+    return judges
+        .map((judge, i) => ({ label: labels[i], text: voteNoteText(judge, byReviewer.get(judge)?.note).trim() }))
+        .filter(({ text }) => text)
+        .map(({ label, text }) => `${label}: ${text}`)
+        .join(' / ');
+}

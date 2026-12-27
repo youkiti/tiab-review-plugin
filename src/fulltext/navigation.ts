@@ -7,11 +7,13 @@ import { explainEmptyFulltextCandidates } from '../lib/fulltext-empty-reason';
 import { isFulltextCandidateRef } from '../lib/fulltext-candidates';
 import { canSeeFulltextRef, matchesSelectedFulltextSets } from '../lib/fulltext-assignment';
 import type { Decision } from '../lib/types';
-import { session } from './session';
+import { session, isStale } from './session';
 import { showPlaceholder, updateToolbarMode } from './document-view';
 import {
     findMyFulltextDecision,
     renderDecisionPanel,
+    renderNote,
+    loadDraftForRef,
     isDecided,
     handleReasonKeydown,
     isReasonHotkey,
@@ -36,6 +38,9 @@ export async function loadRef(refId: string): Promise<void> {
         return;
     }
     const token = ++session.loadToken;
+    // メモの下書きを先に読む。表示を切り替えた後に読むと、読み終える前の判定で下書きを取りこぼす。
+    const noteDraft = await loadDraftForRef(refId);
+    if (isStale(token)) return;
     session.currentRef = ref;
     session.currentCandidateIndex = session.fulltextCandidates.findIndex(r => r.ref_id === refId);
 
@@ -65,6 +70,7 @@ export async function loadRef(refId: string): Promise<void> {
     renderProgress();
     renderOverallProgress();
     renderDecisionPanel();
+    renderNote(noteDraft);
     updateToolbarMode();
 
     // 隣接候補のPDFを先読み（現在文献は前回のうちに先読み済みなら即表示できる）

@@ -2300,13 +2300,13 @@
     "message": "「基準」を押す（c キーでも開閉）と、レビュー基準の組み入れ・除外基準を読めます。判定に迷ったときに確かめます。"
   },
   "guideExt_tour_fulltext_page_decision": {
-    "message": "読み終えたら、組み入れ (i)・除外 (e)・保留 (m) を選びます。押すと判定が本当に保存され、組み入れは次の候補へ進みます。押さずに次へ進むこともできます。"
+    "message": "読み終えたら、組み入れ (i)・除外 (e)・保留 (m) を選びます。下のメモ欄は判定の前から書け、判定と一緒に保存されます。押すと判定が本当に保存され、組み入れは次の候補へ進みます。押さずに次へ進むこともできます。"
   },
   "guideExt_tour_fulltext_page_reason_info": {
-    "message": "「除外」を選ぶと除外理由の一覧が出ます（保留では補足メモの欄が出ます）。複数当てはまるときは上（番号が小さい方）を選びます。理由は数字キーでも選べます。"
+    "message": "「除外」を選ぶと除外理由の一覧が出ます。複数当てはまるときは上（番号が小さい方）を選びます。理由は数字キーでも選べます。"
   },
   "guideExt_tour_fulltext_page_reason": {
-    "message": "除外理由を選びます。複数当てはまるときは、上（番号が小さい方）を選んでください。クリックか数字キーで選ぶと保存して次の候補へ進みます。メモ欄は任意で、Enter で保存して次へ進みます。"
+    "message": "除外理由を選びます。複数当てはまるときは、上（番号が小さい方）を選んでください。クリックか数字キーで選ぶと保存して次の候補へ進みます。下のメモ欄は任意で、理由を選んだあとに Enter で保存して次へ進みます。"
   },
   "guideExt_tour_fulltext_page_context": {
     "message": "ここを開くと、抄録と自分の TiAb 判定が見られます。キーを開封したあとは、他のレビュアーの判定とメモも並びます。"
@@ -4621,6 +4621,24 @@
   },
   "ftPage_reasonHintDefault": {
     "message": "クリックまたは数字キーで確定して次へ ／ ↑↓ で移動・Enter で確定"
+  },
+  "ftPage_noteLabel": {
+    "message": "メモ（任意）"
+  },
+  "ftPage_notePlaceholder": {
+    "message": "抽出しそうな箇所（RQ・ページ・該当箇所）など。判定と一緒に保存されます（Shift+Enterで改行）"
+  },
+  "ftPage_noteDraftKept": {
+    "message": "メモを下書きとして残しました。判定すると保存されます"
+  },
+  "ftPage_noteQuoteBtn": {
+    "message": "選択した文をメモへ"
+  },
+  "ftPage_noteQuoteTitle": {
+    "message": "PDFで選んだ文を、PDFのページ番号付きでメモの末尾に入れます"
+  },
+  "ftPage_noteQuoteEmpty": {
+    "message": "PDFの文を選んでから押してください（スキャンPDFなど、文字を選べない表示では使えません）"
   },
   "ftPage_reasonNotePlaceholder": {
     "message": "補足メモ（任意・Enterで保存して次へ／Shift+Enterで改行）"

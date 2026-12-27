@@ -136,7 +136,14 @@
                         -->
                         <select id="ft-reason-select" class="ft-reason-select" size="7"></select>
                         <div class="ft-reason-hint" data-i18n="ftPage_reasonHintDefault"></div>
-                        <textarea id="ft-reason-note" class="ft-reason-note" data-i18n-placeholder="ftPage_reasonNotePlaceholder" rows="3"></textarea>
+                    </div>
+                    <!-- メモ欄は判定の前から常に出す。どの判定でも一緒に保存される（Issue #388） -->
+                    <div class="ft-note-area">
+                        <div class="ft-note-head">
+                            <label class="ft-reason-label" for="ft-reason-note" data-i18n="ftPage_noteLabel"></label>
+                            <button type="button" id="ft-note-quote-btn" class="btn ft-note-quote-btn" data-i18n-title="ftPage_noteQuoteTitle" data-i18n="ftPage_noteQuoteBtn"></button>
+                        </div>
+                        <textarea id="ft-reason-note" class="ft-reason-note" data-i18n-placeholder="ftPage_notePlaceholder" rows="4"></textarea>
                     </div>
                     <button id="ft-save-btn" class="btn btn-primary ft-save-btn hidden" data-i18n="ftPage_saveBtn"></button>
                 </section>

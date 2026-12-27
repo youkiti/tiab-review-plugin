@@ -568,7 +568,8 @@ body {
 .btn-maybe.active   { outline: 3px solid #d68910; outline-offset: 2px; }
 
 /* 除外理由エリア */
-.ft-reason-area {
+.ft-reason-area,
+.ft-note-area {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -599,6 +600,23 @@ body {
     padding: 6px 8px;
     font-size: 13px;
     width: 100%;
+}
+
+.ft-reason-note {
+    resize: vertical;
+}
+
+.ft-note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ft-note-quote-btn {
+    flex: none;
+    padding: 3px 8px;
+    font-size: 12px;
 }
 
 /* 除外理由はリストボックス表示にして、キーボードで上下に選べるようにする */
