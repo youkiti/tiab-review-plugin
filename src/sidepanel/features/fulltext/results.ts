@@ -22,7 +22,7 @@ import { escapeHtml } from '../../utils/text';
 import { escapeCSVField } from '../../utils/csv';
 import { getProjectFulltextCandidateList } from '../screening/filters';
 import { getReviewerLabel } from '../screening/reviewer-utils';
-import { voteNoteText } from '../screening/decision-summary';
+import { formatReviewerNotes, voteNoteText } from '../screening/decision-summary';
 import { handleKeyToggle } from '../screening/actions';
 import { showToast } from '../../ui/feedback';
 import { renderFulltextAi } from './ai';
@@ -578,6 +578,7 @@ function handleExportCsv(): void {
 
     // 追加列は既存の固定列・判定者列のインデックスをずらさないよう末尾へ足す。
     // adjudication_memo は identification_route（Issue #120: database / registry_linkage）の後に置く。
+    // reviewer_notes（Issue #388）は組み入れ・保留も含む全判定者のメモ。note は従来どおり除外のメモだけ。
     const headers = [
         'ref_id', 'title', 'year', 'journal', 'doi', 'pmid',
         'fulltext_status', 'consensus', 'conflict', 'reason_conflict', 'adjudicated', 'adjudicated_by',
@@ -585,6 +586,7 @@ function handleExportCsv(): void {
         ...judgeLabels,
         'identification_route',
         'adjudication_memo',
+        'reviewer_notes',
     ];
     const rows: string[] = [headers.map(escapeCSVField).join(',')];
 
@@ -609,7 +611,7 @@ function handleExportCsv(): void {
             note,
         ];
         const perJudge = orderedJudges.map(j => map.get(j)?.decision ?? '');
-        rows.push([...base, ...perJudge, identificationRouteOf(ref), c.adjudicationMemo || ''].map(escapeCSVField).join(','));
+        rows.push([...base, ...perJudge, identificationRouteOf(ref), c.adjudicationMemo || '', formatReviewerNotes(map, orderedJudges, judgeLabels)].map(escapeCSVField).join(','));
     }
 
     const filename = `fulltext_results_${dateStamp()}_${candidates.length}.csv`;

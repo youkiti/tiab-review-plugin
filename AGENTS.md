@@ -218,6 +218,7 @@ tiab-review-plugin/
 │   │   ├── registry-snapshot.ts # 登録情報スナップショットの取得・復旧案内
 │   │   ├── pdf-upload.ts      # PDFアップロード・置換・削除・ドロップ操作
 │   │   ├── decision-controller.ts # 判定・理由・保存・AIサマリ・他者票の表示
+│   │   ├── note-draft.ts      # 保存前のメモの下書き（chrome.storage.local）
 │   │   ├── evidence-controller.ts # AI根拠・アノテーション一覧・ジャンプ・表示切替
 │   │   ├── navigation.ts      # 候補計算・文献切替・進捗・キーボード操作
 │   │   ├── page-panels.ts     # 書誌・判定の文脈・レビュー基準モーダル

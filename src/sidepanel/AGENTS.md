@@ -281,7 +281,9 @@
 
 **入力欄の Enter と日本語入力（IME）**
 
-- フルテキストの補足メモ欄（`ft-reason-note`）は `Enter` で「保存して次の候補へ」、`Shift+Enter` で改行、`Escape` でフォーカス解除
+- フルテキストのメモ欄（`ft-reason-note`）は `Enter` で「保存して次の候補へ」（判定の前は下書きを残してフォーカス解除だけ）、`Shift+Enter` で改行、`Escape` でフォーカス解除
+  - メモ欄は判定によらず常に出し、判定を変えても中身を消さない。入れ替えるのは文献を移ったときだけ（`renderNote()`、Issue #388）
+  - 保存前のメモは `src/fulltext/note-draft.ts` が文献ごとのキー（`ftNoteDraft:…`）で `chrome.storage.local` に残し、判定の保存に成功したら消す
 - 日本語入力では**変換の確定にも `Enter` を使う**ため、Enter にアクションを割り当てた入力欄では
   `src/lib/ime-composition.ts` の `isImeComposing()` で変換中のキーを必ず読み飛ばすこと。
   これを忘れると、メモを書いている途中の変換確定で次の文献へ飛ぶ（キーワード入力欄なら半端な語が登録される）

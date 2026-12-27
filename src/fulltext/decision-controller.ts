@@ -17,6 +17,8 @@ import { session, effectiveEvidenceLevel } from './session';
 import { refreshEvidenceDisplay, findAiFulltext, countActiveRoundAiVotesForRef } from './evidence-controller';
 import { showFeedback } from './page-helpers';
 import { emitGuideEvent } from './guide';
+import { clearNoteDraft, loadNoteDraft, noteDraftKey, resolveNoteText, saveNoteDraft } from './note-draft';
+import type { NoteDraft } from './note-draft';
 
 interface Dependencies {
     advanceToNext: () => void;
@@ -218,7 +220,12 @@ export function wireDecisionButtons(): void {
             void handleSave();
         }
     });
-    // メモの変更は、その場で再保存する（自動送りはしない）。
+    // 書いている途中のメモは、保存するまでブラウザ内の下書きとして残す。
+    document.getElementById('ft-reason-note')?.addEventListener('input', (e) => {
+        if (!session.currentRef) return;
+        void saveNoteDraft(currentDraftKey(session.currentRef.ref_id), (e.target as HTMLTextAreaElement).value);
+    });
+    // 判定済みならメモの変更をその場で再保存する（自動送りはしない）。判定前は下書きのまま。
     document.getElementById('ft-reason-note')?.addEventListener('change', () => {
         if (session.pendingDecision === 'exclude') {
             const select = document.getElementById('ft-reason-select') as HTMLSelectElement | null;
@@ -229,7 +236,7 @@ export function wireDecisionButtons(): void {
     });
 
     // メモ欄で Enter（改行は Shift+Enter）: メモ込みで保存して次の候補へ。
-    // 保留メモの「任意入力 → Enter で次へ」フローに使う（除外でも同様に効く）。
+    // 判定の前なら下書きを残してメモ欄から抜けるだけにし、続けて i / e / m で判定できるようにする。
     //
     // 日本語入力では変換の確定にも Enter を使うため、変換中の Enter を拾うと
     // メモを書いている途中で次の文献へ飛んでしまう。IME 変換中は必ず読み飛ばし、
@@ -254,9 +261,13 @@ export function wireDecisionButtons(): void {
     });
 }
 
-/** メモ欄の Enter 確定: 保存して次の候補へ（除外は理由未選択なら保存しない） */
+/** メモ欄の Enter 確定: 保存して次の候補へ（除外は理由未選択なら保存しない。判定前は下書きのまま抜ける） */
 async function commitNoteAndAdvance(): Promise<void> {
-    if (!session.pendingDecision) return;
+    if (!session.pendingDecision) {
+        getNoteElement()?.blur();
+        showFeedback(t('ftPage_noteDraftKept'));
+        return;
+    }
     if (session.pendingDecision === 'exclude') {
         const select = document.getElementById('ft-reason-select') as HTMLSelectElement | null;
         if (!select?.value) {
@@ -271,9 +282,9 @@ async function commitNoteAndAdvance(): Promise<void> {
 
 /**
  * 判定を選択して即保存する（TiAbレビューと同じ即保存挙動）。
- * - 組み入れ: 保存してそのまま次の候補へ進む
+ * - 組み入れ: 保存してそのまま次の候補へ進む（先に書いたメモも一緒に保存する）
  * - 除外: 理由エリアを表示・フォーカスし、理由が確定（クリック/数字キー/Enter）したら次へ進む
- * - 保留: 即保存しつつメモ欄（任意）を表示。第2レビュアー・adjudication で
+ * - 保留: 即保存しつつメモ欄（任意）へフォーカスを移す。第2レビュアー・adjudication で
  *   「何が判断できなかったか」を共有できるようにする。Enter で次へ進む。
  */
 export async function chooseDecision(decision: 'include' | 'exclude' | 'maybe'): Promise<void> {
@@ -309,13 +320,9 @@ function focusReasonSelect(): void {
     }
 }
 
-/** メモ欄（textarea）にフォーカスを移す（表示中のときだけ）。保留メモの入力導線。 */
+/** メモ欄（textarea）にフォーカスを移す。保留メモの入力導線。 */
 function focusReasonNote(): void {
-    const note = document.getElementById('ft-reason-note') as HTMLTextAreaElement | null;
-    const area = document.getElementById('ft-reason-area');
-    if (note && area && !area.classList.contains('hidden')) {
-        note.focus();
-    }
+    getNoteElement()?.focus();
 }
 
 /**
@@ -401,42 +408,49 @@ function updateReasonArea(): void {
     if (!area) return;
     const select = document.getElementById('ft-reason-select') as HTMLSelectElement | null;
     const note = document.getElementById('ft-reason-note') as HTMLTextAreaElement | null;
-    const selectLabel = area.querySelector('.ft-reason-label') as HTMLElement | null;
-    const hint = area.querySelector('.ft-reason-hint') as HTMLElement | null;
 
-    // メモ欄は非表示中でも handleSave が値を参照するため、判定種によらず
-    // 「同じ判定種の既存メモ」を復元し、それ以外はクリアする。
-    // （旧実装は exclude 以外で復元もクリアもせず、include/maybe＋note の既存判定を
-    //   開いてもメモが見えない・前の文献のメモが残って保存される問題があった）
+    const excludeMode = session.pendingDecision === 'exclude';
+    // 除外理由の一覧は除外のときだけ出す。メモ欄はこの領域の外にあり、判定によらず常に出ている。
+    area.classList.toggle('hidden', !excludeMode);
+
+    // 既存の除外理由を復元
+    if (select) {
+        const existing = session.existingDecision?.decision;
+        if (excludeMode && existing?.decision === 'exclude' && existing.reason) {
+            select.value = existing.reason;
+        } else {
+            select.selectedIndex = -1;
+        }
+    }
+
+    // メモの中身はここでは触らない。判定を変えても書いたメモを引き継ぐため（Issue #388）。
+    // 文献を移ったときの入れ替えは renderNote() が行う。
     if (note) {
-        note.value = session.pendingDecision && session.existingDecision?.decision.decision === session.pendingDecision
-            ? session.existingDecision.decision.note ?? ''
-            : '';
+        note.placeholder = excludeMode
+            ? t('ftPage_reasonNotePlaceholder')
+            : session.pendingDecision === 'maybe'
+                ? t('ftPage_reasonNoteMaybePlaceholder')
+                : t('ftPage_notePlaceholder');
     }
+}
 
-    if (session.pendingDecision === 'exclude' || session.pendingDecision === 'maybe') {
-        area.classList.remove('hidden');
-        const excludeMode = session.pendingDecision === 'exclude';
-        // 保留（maybe）ではPRISMA理由の選択は不要。メモ欄のみ出す。
-        selectLabel?.classList.toggle('hidden', !excludeMode);
-        select?.classList.toggle('hidden', !excludeMode);
-        hint?.classList.toggle('hidden', !excludeMode);
-        if (note) {
-            note.placeholder = excludeMode
-                ? t('ftPage_reasonNotePlaceholder')
-                : t('ftPage_reasonNoteMaybePlaceholder');
-        }
-        // 既存の除外理由を復元
-        if (select) {
-            if (excludeMode && session.existingDecision?.decision.decision === 'exclude' && session.existingDecision.decision.reason) {
-                select.value = session.existingDecision.decision.reason;
-            } else {
-                select.selectedIndex = -1;
-            }
-        }
-    } else {
-        area.classList.add('hidden');
-    }
+function getNoteElement(): HTMLTextAreaElement | null {
+    return document.getElementById('ft-reason-note') as HTMLTextAreaElement | null;
+}
+
+function currentDraftKey(refId: string): string {
+    return noteDraftKey(session.spreadsheetId, session.userEmail, refId);
+}
+
+/** 文献のメモの下書きを読む。文献を切り替える前に呼び、結果を renderNote() へ渡す。 */
+export function loadDraftForRef(refId: string): Promise<NoteDraft | null> {
+    return loadNoteDraft(currentDraftKey(refId));
+}
+
+/** メモ欄を、いま開いた文献のメモに入れ替える（前の文献のメモを残さない）。 */
+export function renderNote(draft: NoteDraft | null): void {
+    const note = getNoteElement();
+    if (note) note.value = resolveNoteText(draft, session.existingDecision?.decision ?? null);
 }
 
 function updateSaveButton(): void {
@@ -503,6 +517,11 @@ async function handleSave(): Promise<boolean> {
         getDependencies().renderOverallProgress();
 
         await saveDecision(session.spreadsheetId, decisionObj);
+
+        // 保存できたので下書きは要らない。保存を待つ間に同じ文献のメモを書き足していたら、その下書きは残す。
+        const wroteMore = session.currentRef?.ref_id === decisionObj.ref_id
+            && (getNoteElement()?.value ?? '') !== (decisionObj.note ?? '');
+        if (!wroteMore) void clearNoteDraft(currentDraftKey(decisionObj.ref_id));
 
         // サイドパネルのチーム進捗パネルへ即時反映を通知
         // （サイドパネルが閉じていて受信側がいなくてもエラーにしない）

@@ -11,7 +11,7 @@ function isShown(id: string): boolean {
 }
 
 export function computeFulltextGuideConditions(): Record<FulltextPageCondition, boolean> {
-    // 除外理由の選択肢は、Exclude を選んだときだけ理由の欄ごと出る（保留ではメモ欄だけが出る）
+    // 除外理由の選択肢は、Exclude を選んだときだけ理由の欄ごと出る（メモ欄は別の領域で、常に出ている）
     const reasonSelectShown = isShown('ft-reason-select');
     return {
         'reason-select-shown': reasonSelectShown,
