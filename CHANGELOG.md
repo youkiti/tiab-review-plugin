@@ -10,6 +10,13 @@ For changes up to v0.54.0, see the [commit history](https://github.com/youkiti/t
 判定や数値、Methods の記述に影響した不具合は、影響した版とともに [KNOWN_ISSUES.md](KNOWN_ISSUES.md) に載せています。
 Bugs that affected decisions, numbers, or what is reported in Methods are listed with the affected versions in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+## 未リリース / Unreleased
+
+### 文書 / Documentation
+
+- ヘルプの「勧めない使い方」と README で、フルテキストの AI 判定を人の判定と照合できないように読める記述を直した。文献ごとの照合と裁定は「判定後レビュー」でできる。まだ無いのは、見落とし率などの自動計算と合格基準との比較である。AI 判定には影響しない。
+  Corrected wording in "Uses we do not recommend" in the help and in the README that read as if full-text AI decisions could not be compared with reviewers' decisions. Record-by-record comparison and adjudication are available in Post-Decision Review; what is not yet available is automatic calculation of the miss rate and similar measures and a check against an acceptance criterion. AI screening is unaffected.
+
 ## v0.60.0（2026-12-08）
 
 ### 画面 / Interface
