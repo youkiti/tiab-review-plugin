@@ -1774,13 +1774,15 @@
                     <span class="en"><strong>How to check within your review:</strong> In the AI batch card, enter the maximum acceptable miss rate (default 5%) and click "Save acceptance criterion" before running. Include records already screened by reviewers in the AI target. The "Comparison with reviewers" card above the threshold card compares AI with reviewer consensus and shows counts, miss rate, specificity, agreement and whether the criterion is met. While the key is unopened, comparison is unavailable because reviewer decisions are hidden; confirming the threshold does not record or overwrite validation results. Comparison becomes available when an administrator opens the key. Disagreements, Maybe decisions, incomplete assignments and records without human decisions are excluded and counted separately. Moving the slider updates the results. With few reviewer inclusions, the miss rate can vary substantially. No confidence interval is shown because these are not randomly sampled records. Do not use AI decisions if they fail the criterion. Confirming the threshold records the results, criterion and timestamps for "Manuscript text" in the export menu, distinguishing criteria set before or after the run and those not recorded in advance. If records were compared but none were included by reviewers, the text reports the comparison count and explains that the miss rate could not be assessed.</span>
                 </p>
                 <p>
-                    <span class="ja"><strong>勧めない使い方：</strong>AI と ML は人の判定を補うもので、置き換えるものではありません。次の使い方は勧めません。人の判定者を置かずに AI の判定だけで文献を除外すること。上の合格基準で確かめる前、または基準を満たさなかったのに AI の判定で除外すること。フルテキストの AI 判定は人の判定と比べる機能がまだ無いため、その判定だけで除外すること。ML の停止基準で残りを人が読まずに除外し、その判断を確かめないこと（RAISE 3 は、停止基準を使う並べ替えも、レビューの中での検証が必要な使い方としています）。未公開の原稿や機密の文書を、Gemini API の無料枠へ送ること。</span>
+                    <span class="ja"><strong>勧めない使い方：</strong>AI と ML は人の判定を補うもので、置き換えるものではありません。次の使い方は勧めません。人の判定者を置かずに AI の判定だけで文献を除外すること。上の合格基準で確かめる前、または基準を満たさなかったのに AI の判定で除外すること。フルテキストの AI 判定だけで除外すること（<a href="#fulltext-results">判定後レビュー</a>で人の判定と文献ごとに照合し、食い違いを裁定できますが、見落とし率などを自動で計算して合格基準と比べる機能はまだありません）。ML の停止基準で残りを人が読まずに除外し、その判断を確かめないこと（RAISE 3 は、停止基準を使う並べ替えも、レビューの中での検証が必要な使い方としています）。未公開の原稿や機密の文書を、Gemini API の無料枠へ送ること。</span>
                     <span class="en"><strong>Uses we do not recommend:</strong> AI and ML support reviewers'
                         decisions; they do not replace them. We do not recommend the following: excluding records on
                         AI decisions alone, without human reviewers; excluding records on AI decisions before checking
                         them against the acceptance criterion above, or after they fail it; excluding records on
-                        full-text AI decisions alone, because the comparison with reviewers is not yet available for
-                        full texts; excluding the remaining records with the ML stopping rule without checking that
+                        full-text AI decisions alone (in <a href="#fulltext-results">Post-Decision Review</a> you can
+                        compare them with reviewers' decisions record by record and adjudicate disagreements, but
+                        the miss rate and similar measures are not yet calculated automatically or checked against
+                        an acceptance criterion for full texts); excluding the remaining records with the ML stopping rule without checking that
                         decision (RAISE 3 classifies prioritised screening with early stopping as a use that requires
                         validation within the review); and sending unpublished manuscripts or confidential documents
                         to the Gemini API free tier.</span>
