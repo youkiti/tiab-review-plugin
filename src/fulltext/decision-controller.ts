@@ -279,6 +279,8 @@ function insertSelectedQuote(): void {
     note.value = appendToNote(note.value, quote);
     note.scrollTop = note.scrollHeight;
     window.getSelection()?.removeAllRanges();
+    // 直前に「選んでから押してください」を出していたら消す
+    document.getElementById('ft-feedback')?.remove();
     // 手で書いたときと同じ経路（下書き・再保存）に乗せる
     note.dispatchEvent(new Event('input'));
     note.dispatchEvent(new Event('change'));
