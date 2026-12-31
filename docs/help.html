@@ -871,6 +871,10 @@
                         Unassigned references belong to nobody and are excluded from the team-progress
                         denominators.</span>
                 </p>
+                <p>
+                    <span class="ja">AI の精度を先に確かめるためにグループを使う手順は<a href="#ai-swar">レビュー内検証の進め方の例</a>にあります。</span>
+                    <span class="en">For instructions on using groups to check AI accuracy first, see the <a href="#ai-swar">example workflow for within-review validation</a>.</span>
+                </p>
 
                 <h3 id="screening-duplicates">
                     <span class="ja">重複の確認</span>
@@ -1579,22 +1583,17 @@
                 </p>
                 <p>
                     <span class="ja">サイドパネルの「🤖 AI」タブから実行できます。<br>
-                        「▶️ 一括実行開始」をクリックすると、自分が未判定で、かついずれのAI実行でもまだ判定されていない文献（担当割り振りが設定されている場合は自分の担当分のみ）に対して、選択したモデルで順次判定を行います。担当割り振りは、設定（⚙️）内の「担当セット」から管理者が設定できます。</span>
+                        「▶️ 一括実行開始」をクリックすると、同じ設定（モデル・プロンプト・基準）の AI 実行（Run）でまだ判定していない文献を、選択したモデルで順次判定します。人が判定し終えた文献も対象に入ります。管理者は全文献、管理者でない人は自分の担当分が対象です（担当割り振りがある場合）。担当割り振りは、設定（⚙️）内の「担当セット」から管理者が設定できます。</span>
                     <span class="en">Run from the "🤖 AI" tab in the side panel.<br>
-                        Click "▶️ Start Batch" to sequentially evaluate references that are still pending for you
-                        and have not yet been decided by any AI run (limited to your assigned set if assignment is
-                        configured), using the selected model. Assignment can be configured by an admin from
-                        "Assignment Sets" inside Settings (⚙️).</span>
+                        Click "▶️ Start Batch" to screen references that the AI run with the same settings (model, prompt and criteria) has yet to evaluate. The selected model screens them in sequence, including references already screened by humans. When assignments are configured, admins can screen all references and other reviewers can screen their own assignments. Admins can configure assignments under "Assignment Sets" in Settings (⚙️).</span>
                 </p>
                 <p>
                     <span class="ja">AI 一括判定の実行中に「戻る」を押すと、一括判定は中止されてからプロジェクト選択に戻ります。中止までに保存された判定は残り、同じ Run の続きから再開できます。全文の AI 一括判定と一括 OA 検索も同じで、実行中に「戻る」を押すと中止されてから切り替わります（中止までの結果は元のプロジェクトに保存されます）。</span>
                     <span class="en">If you press "Back" while AI batch screening is running, the batch is stopped before returning to project selection. Decisions saved so far are kept, and the run can be resumed. The same applies to full-text AI batch screening and bulk open-access retrieval: pressing "Back" while they run stops them before switching (results so far are saved to the original project).</span>
                 </p>
                 <p>
-                    <span class="ja">実行ボタンの上にある「対象:」欄で、上記の絞り込みからさらに対象を限定できます。既定は「全件（N件）」で、これまでどおり自分の未判定分すべてが対象です。「選択...」ボタンを押すと対象レコード選択モーダル（「対象レコードを選択」）が開き、グループ（担当セットまたは取り込みファイル）を選んで全選択する・タイトルや抄録で検索する・すべて表示/選択済みのみ/未選択のみを切り替える・表示中を全選択する・すべて解除する、といった操作で対象を選んで「確定する」ボタンで確定します。「解除」ボタンを押すと選択を破棄して「全件」に戻ります。</span>
-                    <span class="en">The "Target:" field above the run button lets you narrow the target further,
-                        on top of the pending/assignment filtering above. It defaults to "All (N items)" — every
-                        pending reference of yours, as before. Clicking "Select..." opens the target-selection modal
+                    <span class="ja">実行ボタンの上にある「対象:」欄で、上記の絞り込みからさらに対象を限定できます。既定は「全件（N件）」で、上に書いた文献すべてが対象です。手動タブの絞り込みは反映されません。特定の担当セットだけを判定するときは「選択...」を使います。「選択...」ボタンを押すと対象レコード選択モーダル（「対象レコードを選択」）が開き、グループ（担当セットまたは取り込みファイル）を選んで全選択する・タイトルや抄録で検索する・すべて表示/選択済みのみ/未選択のみを切り替える・表示中を全選択する・すべて解除する、といった操作で対象を選んで「確定する」ボタンで確定します。「解除」ボタンを押すと選択を破棄して「全件」に戻ります。</span>
+                    <span class="en">The "Target:" field above the run button lets you narrow the selection. The default, "All (N items)", covers all the references described above. Filters in the Manual tab do not apply. To screen only specific assignment sets, use "Select...". Clicking "Select..." opens the target-selection modal
                         ("Select target references"), where you can choose a group (an assigned set or an import
                         file) and select all of it, search title/abstract, switch between showing all/selected
                         only/unselected only, select all visible items, or clear all, then finalize with "Confirm".
@@ -1695,6 +1694,29 @@
                         alt="Confirmed Run card with the 'use for decisions' radio button selected">
                 </figure>
 
+                <h4 id="ai-decision-filter">
+                    <span class="ja">AI の判定別に文献を絞り込む</span>
+                    <span class="en">Filter references by AI decision</span>
+                </h4>
+                <p>
+                    <span class="ja">文献を分けて取り込み直さなくても、手動タブで AI の判定別に絞り込めます。キーの開封と閾値の確定が済んでいることが条件です。</span>
+                    <span class="en">Once the key is open and the threshold is confirmed, you can filter references by AI decision in the Manual tab without splitting and reimporting them.</span>
+                </p>
+                <ul>
+                    <li>
+                        <span class="ja">手動タブの「Reviewers」で「🤖 AI」の行を探し、見たい判定（組み入れ判断・除外判断・保留判断）だけにチェックを残します。担当セットの絞り込みと組み合わせられます。</span>
+                        <span class="en">In the Manual tab, find the "🤖 AI" row under "Reviewers" and leave only the decisions you want to see (Include, Exclude, Maybe) checked. You can also filter by assignment set at the same time.</span>
+                    </li>
+                    <li>
+                        <span class="ja">ステータスフィルター（未判定・Include・Exclude など）は自分の判定で絞り込むもので、AI の判定では絞り込みません。</span>
+                        <span class="en">The status filter (Pending, Include, Exclude, etc.) applies to your own decisions, not to AI decisions.</span>
+                    </li>
+                    <li>
+                        <span class="ja">AI の行は一括実行の回（バッチ）ごとに分かれます。同じ Run を3回に分けて実行すると、行も3つになります。複数の行の条件は同時に満たす文献だけが残るので、1回ごとに別の文献を判定した行をすべて「除外判断」だけにすると0件になります。1行ずつ絞り込んでください。</span>
+                        <span class="en">Each AI batch has its own row. A run split into three batches has three rows. References must match the filters on all rows simultaneously. If each batch screened different references, selecting only Exclude on all three rows returns zero references. Filter one row at a time.</span>
+                    </li>
+                </ul>
+
                 <div class="note"
                     style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-top: 16px;">
                     <p>
@@ -1770,9 +1792,73 @@
                     </li>
                 </ul>
                 <p>
-                    <span class="ja"><strong>レビューの中で確かめる方法：</strong>AI タブの一括実行カードで「合格基準: 見落とし率 … % 以下」（既定 5%）を入力し、実行前に「合格基準を保存」を押します。人が判定し終えた文献を AI の対象にも含め、閾値カードの上の「人の判定との比較」カードで、人の合議と比べた件数・見落とし率・特異度・一致率・合否を確認してください。キー未開封の間は他者の判定が非表示のため比較できず、閾値を確定しても検証結果は記録・上書きされません。管理者がキーを開封すると比較できます。人どうしの不一致・保留・担当者の判定待ち・人の判定なしは比較から外して内訳を表示します。閾値を動かすと結果も変わります。人の組み入れが少ない場合、見落とし率は大きくぶれます。無作為標本ではないため信頼区間は表示しません。基準を満たさないときは AI を判定に使わないでください。閾値の確定時に結果と基準・時刻が記録され、エクスポートメニューの「論文用テキスト」に入ります。基準の事前設定・事後設定・記録なしも書き分けられます。比べた文献があっても人の組み入れが0件なら、比較した件数と見落とし率を評価できないことを記述します。</span>
-                    <span class="en"><strong>How to check within your review:</strong> In the AI batch card, enter the maximum acceptable miss rate (default 5%) and click "Save acceptance criterion" before running. Include records already screened by reviewers in the AI target. The "Comparison with reviewers" card above the threshold card compares AI with reviewer consensus and shows counts, miss rate, specificity, agreement and whether the criterion is met. While the key is unopened, comparison is unavailable because reviewer decisions are hidden; confirming the threshold does not record or overwrite validation results. Comparison becomes available when an administrator opens the key. Disagreements, Maybe decisions, incomplete assignments and records without human decisions are excluded and counted separately. Moving the slider updates the results. With few reviewer inclusions, the miss rate can vary substantially. No confidence interval is shown because these are not randomly sampled records. Do not use AI decisions if they fail the criterion. Confirming the threshold records the results, criterion and timestamps for "Manuscript text" in the export menu, distinguishing criteria set before or after the run and those not recorded in advance. If records were compared but none were included by reviewers, the text reports the comparison count and explains that the miss rate could not be assessed.</span>
+                    <span class="ja"><strong>レビューの中で確かめる方法：</strong>AI タブの一括実行カードで「合格基準: 見落とし率 … % 以下」（既定 5%）を入力し、実行前に「合格基準を保存」を押します。人が判定し終えた文献を AI の対象にも含め、閾値カードの上の「人の判定との比較」カードで、人の合議と比べた件数・見落とし率・特異度・一致率・合否を確認してください。キー未開封の間は他者の判定が非表示のため比較できず、閾値を確定しても検証結果は記録・上書きされません。管理者がキーを開封すると比較できます。人どうしの不一致・保留・担当者の判定待ち・人の判定なしは比較から外して内訳を表示します。閾値を動かすと結果も変わります。人の組み入れが少ない場合、見落とし率は大きくぶれます。比べた文献が無作為に選ばれたかをアプリでは確認できないため、信頼区間は表示しません。件数が少ないほど幅は広くなります。感度の95%信頼区間は、人の組み入れ20件のうち見落とし1件なら75〜99.9%、200件のうち見落とし10件なら91〜98%です（どちらも感度95%、Clopper-Pearson 法、無作為に選んだとみなした計算）。基準を満たさないときは AI を判定に使わないでください。閾値の確定時に結果と基準・時刻が記録され、エクスポートメニューの「論文用テキスト」に入ります。基準の事前設定・事後設定・記録なしも書き分けられます。比べた文献があっても人の組み入れが0件なら、比較した件数と見落とし率を評価できないことを記述します。</span>
+                    <span class="en"><strong>How to check within your review:</strong> In the AI batch card, enter the maximum acceptable miss rate (default 5%) and click "Save acceptance criterion" before running. Include records already screened by reviewers in the AI target. The "Comparison with reviewers" card above the threshold card compares AI with reviewer consensus and shows counts, miss rate, specificity, agreement and whether the criterion is met. While the key is unopened, comparison is unavailable because reviewer decisions are hidden; confirming the threshold does not record or overwrite validation results. Comparison becomes available when an administrator opens the key. Disagreements, Maybe decisions, incomplete assignments and records without human decisions are excluded and counted separately. Moving the slider updates the results. With few reviewer inclusions, the miss rate can vary substantially. The app cannot verify whether the references compared were randomly sampled, so it does not display confidence intervals. Smaller samples give wider intervals. The 95% confidence interval for sensitivity is 75–99.9% for one miss among 20 references included by reviewers and 91–98% for 10 misses among 200. Both examples have 95% sensitivity and use the Clopper-Pearson method assuming random sampling. Do not use AI decisions if they fail the criterion. Confirming the threshold records the results, criterion and timestamps for "Manuscript text" in the export menu, distinguishing criteria set before or after the run and those not recorded in advance. If records were compared but none were included by reviewers, the text reports the comparison count and explains that the miss rate could not be assessed.</span>
                 </p>
+                <h4 id="ai-swar">
+                    <span class="ja">レビュー内検証（SWAR）の進め方の例</span>
+                    <span class="en">Example workflow for within-review validation (SWAR)</span>
+                </h4>
+                <p>
+                    <span class="ja">文献の一部を人2人が先に読み、AI の見落とし率を確かめてから、残りの読み方を決める使い方です。10,000件を10グループに分け、グループ1〜3を検証用にする例で示します。</span>
+                    <span class="en">Two reviewers screen a subset of references first. The team checks the AI miss rate before deciding how to screen the rest. In this example, 10,000 references are split into 10 groups, with groups 1–3 reserved for validation.</span>
+                </p>
+                <ol>
+                    <li>
+                        <span class="ja">判定を始める前に、検証に使うグループ、AI のモデルと基準、閾値、許容する見落とし率を決めます。AI タブで「合格基準を保存」を押します。結果を見てから閾値を動かすと、事前に決めた基準での検証とは言えなくなります。</span>
+                        <span class="en">Before screening, choose the validation groups, AI model, screening criteria, threshold and acceptable miss rate. Click "Save acceptance criterion" in the AI tab. If you change the threshold after seeing the results, you can no longer describe the validation as based on prespecified criteria.</span>
+                    </li>
+                    <li>
+                        <span class="ja">担当セットを、キャリブレーション0件、10チームで作ります。グループ1〜3に人2人を登録します。キャリブレーションは全員が読む文献なので、検証用には使いません。判定を始めた後は「再分割してやり直す」を押さず、担当者だけを「担当者設定を保存」で変えます。</span>
+                        <span class="en">Create assignment sets with zero calibration references and 10 teams. Assign two reviewers to groups 1–3. Everyone reads the calibration references, so leave them out of validation. Once screening starts, avoid "Re-split (redo)". Change only the reviewers using "Save reviewer assignments".</span>
+                    </li>
+                    <li>
+                        <span class="ja">グループ1〜3を、人2人が独立に判定します。</span>
+                        <span class="en">Have two reviewers independently screen groups 1–3.</span>
+                    </li>
+                    <li>
+                        <span class="ja">管理者でない人は自分の担当分にしか AI を実行できないため、この一括実行は管理者が行います。キーを開封する前に、AI の対象を「全件」、実行上限を「すべて」にして1回で実行します。失敗した文献があれば「🔄 失敗したN件をリトライ」を押します。閾値はまだ確定しません。確定するまで、AI の判定は手動タブに出ません。</span>
+                        <span class="en">The administrator runs this batch because other reviewers can run AI only on their assigned references. Before opening the key, set the AI target to "All (N items)" and "Run limit" to "All". Run a single batch. If any references fail, click "🔄 Retry N failed items". Leave the threshold unconfirmed for now. AI decisions remain hidden in the Manual tab until you confirm it.</span>
+                    </li>
+                    <li>
+                        <span class="ja">グループ1〜3の判定が終わったら、管理者がキーを開封し、人どうしの不一致と保留を話し合って解消します。解消していない文献は比較から外れます。</span>
+                        <span class="en">Once groups 1–3 are complete, the administrator opens the key. Reviewers discuss and resolve disagreements and Maybe decisions. Unresolved references are excluded from the comparison.</span>
+                    </li>
+                    <li>
+                        <span class="ja">AI タブの「実行履歴」で「閾値を設定」を押します。合否を見る前に、スライダーを事前に決めた閾値に合わせます。それから「人の判定との比較」カードで見落とし率と人の組み入れ件数を確かめます。残りのグループを人が読み始める前に行います。読み始めると、その文献も比較に入ります。</span>
+                        <span class="en">In the AI tab, click "Set threshold" under "Execution History". Before checking whether the AI passed, set the slider to the prespecified threshold. Check the miss rate and the number of references included by reviewers on the "Comparison with reviewers" card. Do this before reviewers start the remaining groups, as those references will also enter the comparison once screened.</span>
+                    </li>
+                    <li>
+                        <span class="ja">合格なら、スライダーを動かさずにそのまま閾値を確定します。結果・基準・時刻が記録されます。不合格なら、確定せずに人の判定を続けます。</span>
+                        <span class="en">If the AI meets the criterion, confirm the threshold without moving the slider. The app records the results, criterion and time. If it fails, continue human screening without confirming.</span>
+                    </li>
+                    <li>
+                        <span class="ja">残りのグループを、<a href="#ai-decision-filter">AI の判定別に絞り込んで</a>読みます。</span>
+                        <span class="en">Screen the remaining groups by <a href="#ai-decision-filter">filtering references by AI decision</a>.</span>
+                    </li>
+                </ol>
+                <p>
+                    <span class="ja"><strong>注意</strong></span>
+                    <span class="en"><strong>Notes</strong></span>
+                </p>
+                <ul>
+                    <li>
+                        <span class="ja">AI は、担当者の必要人数に数えません。担当を2人にしたグループで、AI が除外と判定した文献を1人だけが読むと、その文献は「担当者の判定待ち」のまま残ります。AI の判定によって読む人数を変える進み具合は、アプリでは管理できません。チームで記録してください。</span>
+                        <span class="en">AI does not count toward the required number of reviewers. If only one reviewer screens an AI exclusion in a group assigned to two people, the reference remains "awaiting assigned reviewers". If the number of reviewers varies by AI decision, the app cannot track progress for that workflow. Keep a team record.</span>
+                    </li>
+                    <li>
+                        <span class="ja">キーを開封すると、残りの文献でも人どうしの判定が見えます。独立に読むときは、「Reviewers」で相手の行のチェックを外すと、文献の画面に相手の判定が出なくなります。</span>
+                        <span class="en">Opening the key also reveals other reviewers' decisions on the remaining references. To screen independently, uncheck the other reviewer's row under "Reviewers" to hide their decisions on the reference screen.</span>
+                    </li>
+                    <li>
+                        <span class="ja">先に全件を実行すると、不合格だったときも残りの文献の費用がかかります。検証用の文献だけを先に実行するなら「選択...」でグループを選びますが、一度に選べるのは1,000件までです。1グループが1,000件を超えると、グループ単位では選べません。</span>
+                        <span class="en">Running all references upfront incurs costs for the remaining references even if validation fails. To run only the validation sample first, choose groups with "Select...". You can select up to 1,000 references at a time, so you cannot select a larger group as a whole.</span>
+                    </li>
+                    <li>
+                        <span class="ja">全文へ進める前に、<a href="#fulltext-candidates">候補ルール</a>を設定してください。未設定のままだと、AI の Include が1票あるだけで候補に入ります。人の判定だけで決めるなら「人間のみ・1票」を選んで保存します。</span>
+                        <span class="en">Set the <a href="#fulltext-candidates">candidate rule</a> before full-text screening. Without a rule, a single AI Include vote can make a reference a candidate. To rely solely on human decisions, select "Humans only · 1 vote" and save.</span>
+                    </li>
+                </ul>
                 <p>
                     <span class="ja"><strong>勧めない使い方：</strong>AI と ML は人の判定を補うもので、置き換えるものではありません。次の使い方は勧めません。人の判定者を置かずに AI の判定だけで文献を除外すること。上の合格基準で確かめる前、または基準を満たさなかったのに AI の判定で除外すること。フルテキストの AI 判定だけで除外すること（<a href="#fulltext-results">判定後レビュー</a>で人の判定と文献ごとに照合し、食い違いを裁定できますが、見落とし率などを自動で計算して合格基準と比べる機能はまだありません）。ML の停止基準で残りを人が読まずに除外し、その判断を確かめないこと（RAISE 3 は、停止基準を使う並べ替えも、レビューの中での検証が必要な使い方としています）。未公開の原稿や機密の文書を、Gemini API の無料枠へ送ること。</span>
                     <span class="en"><strong>Uses we do not recommend:</strong> AI and ML support reviewers'
@@ -1965,7 +2051,7 @@
                     <span class="en">Rules with AI voters and no human voters show a warning during editing and saving, but can still be saved. Records excluded by AI will not be seen by a human; evaluate the AI miss rate within your review before using such rules.</span>
                 </p>
                 <p>
-                    <span class="ja">フルテキストの対象となる文献（候補）は、既定ではTiAbでIncludeと判定された文献です。プロジェクトで「候補ルール」が設定されている場合は、それに従います（例：指定した3人の判定者のうち2人以上がIncludeと判定した文献のみを候補にする、など）。候補ルールは候補リスト上部のボタン（未設定時は「ルールを設定」、設定済みの場合は「✎ 編集」）から編集できます。編集にはキー開封が必要で、キーが未開封の場合に開封できるのは管理者のみですが、開封後の編集自体は誰でも行えます。ルールが未設定の間は、管理者には全レビュアーの誰か1人でもIncludeした文献、非管理者には自分がIncludeした文献が仮の候補として表示されます。</span>
+                    <span class="ja">フルテキストの対象となる文献（候補）は、既定ではTiAbでIncludeと判定された文献です。プロジェクトで「候補ルール」が設定されている場合は、それに従います（例：指定した3人の判定者のうち2人以上がIncludeと判定した文献のみを候補にする、など）。候補ルールは候補リスト上部のボタン（未設定時は「ルールを設定」、設定済みの場合は「✎ 編集」）から編集できます。編集にはキー開封が必要で、キーが未開封の場合に開封できるのは管理者のみですが、開封後の編集自体は誰でも行えます。ルールが未設定の間は、管理者には全レビュアーの誰か1人でもIncludeした文献、非管理者には自分がIncludeした文献が仮の候補として表示されます。この「誰か1人」には、使用中の AI の判定も含まれます。人の判定だけで候補を決めるときは「人間のみ・1票」を選んで保存してください。</span>
                     <span class="en">By default, references that were marked Include during TiAb screening become
                         full-text candidates. If the project has a "candidate rule" configured, that rule is used
                         instead (for example, only including references where at least 2 of 3 designated reviewers
@@ -1974,7 +2060,7 @@
                         opened first — only admins can open the key when it's closed, but once
                         it's open, anyone can edit the rule. Until a rule is set, admins provisionally see any
                         reference Included by any loaded reviewer, while non-admins see only references they
-                        personally Included.</span>
+                        personally Included. For admins, "any loaded reviewer" includes the active AI run. To use only human decisions, select "Humans only · 1 vote" and save.</span>
                 </p>
                 <p>
                     <span class="ja"><strong>担当割り振りが設定済みの場合</strong>、候補は割り振り時に確定した集合（References の

@@ -22,7 +22,7 @@
  *    （60回/分/ユーザー）を超過するため、この非対称は意図的なもの。
  */
 
-import type { LlmRun } from './types';
+import type { Decision, LlmRun } from './types';
 
 export interface BatchEligibleRef {
     /** この文献を判定した LLM バッチの reviewer_id 一覧（Run/active を問わず全て） */
@@ -145,4 +145,16 @@ export function pickLegacyRunByConfigHash(runs: readonly LlmRun[], configHash: s
     return [...matched].sort(
         (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
     )[0];
+}
+
+/** Run の既存判定に保存分を加え、同じバッチ・文献の仮判定は最後の保存分で置き換える。 */
+export function mergeRunDecisions(base: readonly Decision[], saved: readonly Decision[]): Decision[] {
+    const key = (d: Decision) => JSON.stringify([d.reviewer_id.trim(), d.ref_id]);
+    const latest = new Map<string, Decision>();
+    for (const decision of saved) {
+        const id = key(decision);
+        latest.delete(id);
+        latest.set(id, decision);
+    }
+    return [...base.filter(d => !latest.has(key(d))), ...latest.values()];
 }

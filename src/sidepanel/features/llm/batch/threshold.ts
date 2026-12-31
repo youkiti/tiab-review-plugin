@@ -20,6 +20,7 @@ import type { Decision } from '../../../../lib/types';
 import { isGeminiDecisionModel } from '../../../../lib/gemini-decision-model';
 import {
     getDecisionsByReviewerId,
+    getDecisionsForBatches,
     updateDecisionsBatch,
     updateLlmConfig,
     getRunForBatchId,
@@ -66,10 +67,7 @@ export async function prepareThresholdAdjustment(executionId: string, threshold:
 
     if (run) {
         const batchIds = await getBatchIdsForRun(spreadsheetId, run.run_id);
-        for (const batchId of batchIds) {
-            const data = await getDecisionsByReviewerId(spreadsheetId, batchId);
-            allDecisions.push(...data.map(d => d.decision));
-        }
+        allDecisions = await getDecisionsForBatches(spreadsheetId, batchIds);
     } else {
         // Run 不明（移行前データ等）の場合はクリックされた Batch のみ
         const data = await getDecisionsByReviewerId(spreadsheetId, executionId);

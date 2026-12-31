@@ -460,7 +460,7 @@ function showAssignmentWizard() {
     calibrationInput.id = calibrationLabel.htmlFor;
     calibrationInput.min = '0';
     calibrationInput.max = String(totalCount);
-    calibrationInput.value = String(Math.min(initialConfig.calibrationSize || 50, totalCount));
+    calibrationInput.value = String(Math.min(initialConfig.calibrationSize, totalCount));
     calibrationRow.appendChild(calibrationLabel);
     calibrationRow.appendChild(calibrationInput);
 

@@ -16,6 +16,7 @@ This file lists TiAb Review bugs that affected decisions or stored values, numbe
 | KI-006 | ML の停止基準で読まずに一括除外した文献を、人が判定した除外として数えていた | 論文用テキスト・画面の人数: 拡張版 v0.24.0〜v0.54.0（v0.24.0 は論文用テキストの導入版。一括除外の機能は v0.7.1 から） | 論文用テキストの Methods・Results で、読まずに除外した件数が人の除外に含まれ、分けて書かれなかった。画面の「人が判定した人数」にも数えた。チームの状態（除外など）と保存形式は変わらない | Decisions に `-ml-auto` の行がある。v0.55.0 以降で論文用テキストを作り直すと、読まずに除外した件数が別の文で出る | v0.55.0 | PR #268、CHANGELOG v0.55.0 |
 | KI-007 | 論文用テキストの AI の文が、実際に送った設定でなく画面の設定値で書かれていた | 拡張版 v0.24.0〜v0.54.0（確認できた範囲: 論文用テキストの導入版から。AI の文が入った版は特定していない） | AI の文の生成設定が、送った値と違うことがあった。例: GPT-5.6 Terra / Luna は画面の設定が medium でも、一括判定は low を送っていた | 範囲内の版で作った論文用テキストの AI の文を、v0.55.0 以降で作り直して比べる | v0.55.0 | PR #267（コミット cbd7fc3）、CHANGELOG v0.55.0 |
 | KI-008 | 読めるが書けないシート（閲覧者の権限など）で、判定が1件も保存されないまま判定を続けられ、完了と表示された | 拡張版・Web版 〜v0.57.0（開始版は特定していない。確認できた範囲: 未送信の保存は v0.7.3 からある） | その利用者の判定はブラウザの中にだけあり、シートに届かない。ほかのレビュアーと管理者の集計（κ、全文の候補、PRISMA の数値）にその人の判定が入らない。本人の画面は完了と表示された | 画面の「未送信」の件数が0でない。Decisions で自分の `reviewer_id` の行が、判定した件数より少ない。復旧は、オーナーに編集者の権限を付けてもらい「未送信」を押す（それまで拡張機能の削除、サイトデータの消去、アカウントの切り替えをしない） | v0.57.1 | Issue #271、PR #289 |
+| KI-009 | 分割実行・再試行直後の閾値の欄が最後の回だけを集計した | 拡張版 v0.55.0〜v0.62.0（件数の見込みはそれ以前から。開始版は未特定） | 比較の件数・見落とし率・合否と Include / Exclude の見込みが Run 全体と異なることがあった。保存結果は正しい | LLM_Executions で同じ `run_id` の `batch_screening` が2行以上あれば「実行履歴」の「閾値を設定」から開き直す | 未リリース | PR #393 |
 
 ## 項目 / Entries
 
@@ -178,6 +179,26 @@ This file lists TiAb Review bugs that affected decisions or stored values, numbe
 - How to check: The "unsent" count on screen is not 0. In Decisions, the rows for your own `reviewer_id` are fewer than the number of decisions you made. To recover, ask the owner to give you editor permission and press "unsent" (until then, do not remove the extension, clear site data, or switch accounts).
 - Fixed in: v0.57.1
 - Related: Issue #271, PR #289
+
+### KI-009 分割実行・再試行直後の比較が最後の回に限られた / The comparison after a split run or retry covered only the last batch
+
+**ja**
+
+- 不具合: 同じ設定で一括実行を分けて行った直後、または失敗分をリトライした直後の閾値の欄で、「人の判定との比較」の件数・見落とし率・合否と Include / Exclude の件数の見込みが、最後に実行した回の分だけで計算された。
+- 影響した版: 拡張版 v0.55.0〜v0.62.0。比較は v0.55.0 で導入した。件数の見込みはそれ以前から同じ作りで、開始版は特定していない。
+- 判定や数値への影響: 画面で見た合否と、確定時に Run 全体で計算して記録された結果が違うことがあった。保存された判定と検証の記録（LLM_Runs の `validation_` で始まる列）、論文用テキストは Run 全体で計算されており、誤っていない。
+- 確かめ方: LLM_Executions に同じ `run_id` の `batch_screening` が2行以上あるか確認する。LLM_Runs のその Run の `validation_compared`・`validation_missed` を見るか、「実行履歴」の「閾値を設定」から開き直すと Run 全体の結果が出る。
+- 修正版: 未リリース
+- 関連: PR #393
+
+**en**
+
+- Bug: Immediately after running multiple batches with the same settings or retrying failed items, the threshold panel used only the last batch for the comparison counts, miss rate, pass/fail result and estimated Include and Exclude counts.
+- Versions affected: extension v0.55.0–v0.62.0. Comparison was introduced in v0.55.0. The count estimates used the same approach in earlier versions. The first affected version is unknown.
+- Effect on decisions or numbers: The displayed pass/fail result could differ from the result recorded for the entire run at confirmation. Saved decisions, validation records (the `validation_` columns in LLM_Runs) and manuscript text were calculated for the entire run and remain correct.
+- How to check: Look for two or more `batch_screening` rows with the same `run_id` in LLM_Executions. For the entire run, check `validation_compared` and `validation_missed` in LLM_Runs or reopen "Set threshold" under "Execution History".
+- Fixed in: Unreleased
+- Related: PR #393
 
 ## 付録: 版とコミットの対応 / Appendix: versions and commits
 

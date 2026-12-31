@@ -82,9 +82,11 @@ export function parseAssignmentConfig(values: string[][]): AssignmentConfig {
                     config.status = value;
                 }
                 break;
-            case 'assignment_calibration_size':
-                config.calibrationSize = parseInt(value, 10) || DEFAULT_ASSIGNMENT_CONFIG.calibrationSize;
+            case 'assignment_calibration_size': {
+                const size = parseInt(value, 10);
+                config.calibrationSize = Number.isFinite(size) && size >= 0 ? size : DEFAULT_ASSIGNMENT_CONFIG.calibrationSize;
                 break;
+            }
             case 'assignment_group_count':
                 config.groupCount = parseInt(value, 10) || DEFAULT_ASSIGNMENT_CONFIG.groupCount;
                 break;

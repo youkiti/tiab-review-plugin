@@ -57,8 +57,10 @@ export function renderValidationResult(result: LlmValidationResult | null): void
         details.push(unresolved, t('llm_validationNoComparison'));
     } else {
         const judgment = judgeValidation(result, maxMissRate);
-        headline = t(`llm_validation_${judgment}`, [percent(maxMissRate), percent(result.missRate)]);
-        details.push(counts, unresolved, t('llm_validationMetrics', [
+        headline = t(`llm_validation_${judgment}`, [
+            percent(maxMissRate), percent(result.missRate), String(result.humanIncludes),
+        ]);
+        details.push(counts, t('llm_validationScope'), unresolved, t('llm_validationMetrics', [
             String(result.missed), percent(result.missRate), String(result.falseIncludes),
             percent(result.specificity), percent(result.agreement),
         ]));

@@ -10,6 +10,22 @@ For changes up to v0.54.0, see the [commit history](https://github.com/youkiti/t
 判定や数値、Methods の記述に影響した不具合は、影響した版とともに [KNOWN_ISSUES.md](KNOWN_ISSUES.md) に載せています。
 Bugs that affected decisions, numbers, or what is reported in Methods are listed with the affected versions in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+## 未リリース
+
+### 画面 / Interface
+
+- 担当セットの作成から AI の判定の確定まで、レビュー内検証の案内を更新した。比較の対象、合格時の見落とし率と人の組み入れ件数、キー開封のタイミング、検証結果の記録と上書き、手動タブでの絞り込み方を明記した。AI 判定には影響しない。
+  Updated the guidance on within-review validation from assignment setup through AI decision confirmation. It explains which references are compared, shows the miss rate and human inclusion count when the criterion is met, and covers when to open the key, how results are recorded and overwritten, and how to filter in the Manual tab. AI screening is unaffected.
+- 同じ Run を分けて実行した直後や失敗分の再試行直後に、閾値の欄の比較と Include / Exclude の件数の見込みが最後の回だけで計算されていた。Run 全体で表示するように直した（既知の不具合 KI-009）。AI 判定や保存済みの検証結果には影響しない。
+  Fixed the threshold preview after a split run or retry. The comparison with reviewers and estimated Include and Exclude counts now cover the entire run (known issue KI-009). AI decisions and saved validation results are unaffected.
+- 担当セットのキャリブレーションを0件にしても、設定の読み直しや作成画面の再表示で50件に戻る不具合を直した。AI 判定には影響しない。
+  Fixed a zero calibration count reverting to 50 when reloading assignment settings or reopening the wizard. AI screening is unaffected.
+
+### 文書 / Documentation
+
+- ヘルプの一括実行の対象と全文の候補ルールの説明を直し、レビュー内検証（SWAR）の手順例、感度の信頼区間の例、AI の判定別に絞り込む方法を追加した。README の担当セットの節から手順例にリンクした。AI 判定には影響しない。
+  Corrected the help on batch targets and full-text candidate rules. Added a within-review validation (SWAR) example, sample confidence intervals for sensitivity and instructions for filtering by AI decision. Linked the workflow from the README section on assignment sets. AI screening is unaffected.
+
 ## v0.62.0（2026-12-31）
 
 ### AI 判定に影響する変更 / Changes that affect AI screening

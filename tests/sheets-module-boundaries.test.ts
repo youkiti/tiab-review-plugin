@@ -213,7 +213,7 @@ test('facade: 移動前に export されていた名前が sheets-api.ts から�
         'getActiveLlmRun',
         'getRunForBatchId',
         'getBatchIdsForRun',
-        'getJudgedRefIdsForBatches',
+        'getDecisionsForBatches',
         'getActiveBatchIdsForActiveRun',
         'selectActiveBatchIds',
         'selectActiveLlmRun',

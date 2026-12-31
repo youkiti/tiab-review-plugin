@@ -2,16 +2,16 @@
 //
 // Issue #153（sheets-api.ts の分割）で src/lib/sheets-api.ts から機械的に
 // 切り出した。通信層は ./transport、シート定義は ./schema を参照。
-// 判定の読み取り（getJudgedRefIdsForBatches）だけ ./decisions を参照する。
+// 判定の読み取り（getDecisionsForBatches）だけ ./decisions を参照する。
 
-import type { LlmExecution, LlmRun } from '../types';
+import type { Decision, LlmExecution, LlmRun } from '../types';
 import { createAsyncCoalescer } from '../async-coalesce';
 import { computeConfigHash, isHashable, legacyHash } from '../llm-config-hash';
-import { pickRunByConfigHash, pickLegacyRunByConfigHash, collectJudgedRefIds } from '../llm-batch-target';
+import { pickRunByConfigHash, pickLegacyRunByConfigHash } from '../llm-batch-target';
 import { parseLlmTargetMode } from '../llm-target-selection';
 import { getSheetValues, appendRows, updateRange, addSheet, batchUpdateRanges, isSheetMissingError } from './transport';
 import { LLM_EXECUTIONS_SHEET, LLM_RUNS_SHEET, LLM_EXECUTIONS_HEADERS, LLM_RUNS_HEADERS, columnNumberToLetter } from './schema';
-import { getDecisions } from './decisions';
+import { getDecisions, matchesTiabReviewer } from './decisions';
 
 // ========== LLM関連の関数 ==========
 
@@ -846,7 +846,7 @@ export async function getBatchIdsForRun(
 }
 
 /**
- * 指定した Batch ID 群が既に判定した ref_id の集合を Sheets から取得する。
+ * 指定した Batch ID 群の TiAb 判定を Sheets から取得する。
  *
  * バッチ実行直前の対象確定に使う。state.references[].llmBatchIds は画面ロード時の
  * スナップショットなので、他レビュアーが直前に判定した分を取りこぼす。同一 Run に
@@ -854,16 +854,14 @@ export async function getBatchIdsForRun(
  *
  * getSheetValues はキャッシュしないので、この呼び出しは必ず最新を返す（読み取り1リクエスト）。
  */
-export async function getJudgedRefIdsForBatches(
+export async function getDecisionsForBatches(
     spreadsheetId: string,
     batchIds: ReadonlySet<string>
-): Promise<Set<string>> {
-    if (batchIds.size === 0) return new Set();
+): Promise<Decision[]> {
+    if (batchIds.size === 0) return [];
 
-    // 抽出ロジック（Run 単位の絞り込み・trim 正規化）は collectJudgedRefIds に集約しテスト対象にしている。
-    // ここは Sheets から読み取って渡すだけの薄いラッパー。
-    const decisionsData = await getDecisions(spreadsheetId);
-    return collectJudgedRefIds(decisionsData.map(({ decision }) => decision), batchIds);
+    const rows = await getDecisions(spreadsheetId);
+    return rows.map(({ decision }) => decision).filter(d => matchesTiabReviewer(d, batchIds));
 }
 
 /**
