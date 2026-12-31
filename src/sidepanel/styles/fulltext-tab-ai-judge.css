@@ -83,6 +83,8 @@
 .fulltext-ai-target-main { font-weight: 600; color: #2471a3; }
 .fulltext-ai-target-sub  { font-size: 11px; color: #888; }
 
+.fulltext-ai-findings-items { font-size: 12px; color: #2c3e7a; }
+
 .fulltext-ai-actions {
     display: flex;
     gap: 8px;

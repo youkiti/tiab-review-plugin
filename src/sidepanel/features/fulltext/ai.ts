@@ -47,6 +47,7 @@ import {
     describeDriveAccessError,
 } from '../../../lib/drive-api';
 import { judgeFulltext, buildFulltextPrompt, FULLTEXT_FINDINGS_PROMPT_VERSION, FULLTEXT_PROMPT_VERSION } from '../../../lib/gemini-fulltext';
+import { criterionItems, criterionLabel } from '../../../lib/fulltext-criterion-findings';
 import { normalizeExcludeReasonKey } from '../../../lib/exclude-reasons';
 import { generateLlmReviewerId } from '../../../lib/llm-reviewer-id';
 import { getModelConfig, findModelConfig, AVAILABLE_MODELS } from '../../../lib/gemini-api';
@@ -192,6 +193,16 @@ function renderModelNote(): void {
     note.classList.toggle('hidden', !isFulltextTypeSafeModel(model) && !isGeminiDecisionModel(model));
     // 文章を返すのは生成型の Gemini だけなので、ほかのモデルでは項目ごとの説明を選ばせない
     dom.fulltextAiFindingsRow.classList.toggle('hidden', !supportsFindings(model));
+    renderFindingsState();
+}
+
+/** 説明する項目と、説明の有無を実行の前に見せる（リストの設定忘れと、オプションの入れ忘れを防ぐ） */
+export function renderFindingsState(): void {
+    const items = state.excludeReasonItems;
+    dom.fulltextAiFindingsItems.textContent = t('ftPage_aiFindingsItems',
+        criterionItems(items).map(i => criterionLabel(i.key, items, uiLanguage())).join(' / '));
+    dom.fulltextAiStartBtn.textContent = !supportsFindings(dom.fulltextAiModelSelect.value) ? t('fulltext_aiStart')
+        : t(dom.fulltextAiFindingsCheckbox.checked ? 'ftPage_aiStartWithFindings' : 'ftPage_aiStartWithoutFindings');
 }
 
 /** 項目ごとの説明を書けるモデルか（生成型の Gemini だけ） */
@@ -641,9 +652,12 @@ async function handleStartAiBatch(): Promise<void> {
     const targets = selectFulltextAiTargets(getScopedCandidates(session.aiScope), session.judgedRefIds);
     if (targets.length === 0) {
         updateAiTargetCount();
-        showToast(t('fulltext_aiNoTarget'));
+        showToast(t(session.judgedRefIds.size > 0 ? 'ftPage_aiNoTargetJudged' : 'fulltext_aiNoTarget'), 6000);
         return;
     }
+    // 終わると今回のラウンドが自動採用され、前のラウンドだけにある判定は画面と集計から外れる
+    if (session.judgedRefIds.size > 0
+        && !confirm(t('ftPage_aiPartialConfirm', [String(targets.length), String(session.judgedRefIds.size)]))) return;
 
     // この一括判定を1つの判定者(voter)として扱う共通 reviewer_id
     const batchTimestamp = new Date();
@@ -855,7 +869,10 @@ async function judgeOne(
         exclude_reason_category_raw: output.exclude_reason_category && output.exclude_reason_category !== normalizedReasonKey
             ? output.exclude_reason_category
             : undefined,
-        criterion_findings: output.criterion_findings,
+        // 見出しは実行時の項目名を残す。後でリストを変えても、古い説明が新しい見出しの下に出ない
+        criterion_findings: output.criterion_findings?.map(f => ({
+            ...f, label: criterionLabel(f.criterion, state.excludeReasonItems, language),
+        })),
         evidence: output.evidence,
         image_only: imageOnly,
         evidence_truncated: evidenceTruncated ? true : undefined,
@@ -944,6 +961,7 @@ function handleScopeChange(scope: FulltextAiScope): void {
 export function setupFulltextAiListeners(): void {
     dom.fulltextAiModelSelect.addEventListener('change', renderModelNote);
     dom.fulltextAiUseCriteriaBtn.addEventListener('click', handleUseReviewCriteria);
+    dom.fulltextAiFindingsCheckbox.addEventListener('change', renderFindingsState);
     dom.fulltextAiStartBtn?.addEventListener('click', () => { void handleStartAiBatch(); });
     dom.fulltextAiStopBtn?.addEventListener('click', () => {
         dom.fulltextAiStopBtn.disabled = false;

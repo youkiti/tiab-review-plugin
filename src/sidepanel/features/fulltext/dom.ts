@@ -48,6 +48,7 @@ export const dom = {
     get fulltextAiPromptInput() { return getElement<HTMLTextAreaElement>('fulltext-ai-prompt'); },
     get fulltextAiFindingsRow() { return getElement<HTMLElement>('fulltext-ai-findings-row'); },
     get fulltextAiFindingsCheckbox() { return getElement<HTMLInputElement>('fulltext-ai-findings'); },
+    get fulltextAiFindingsItems() { return getElement<HTMLElement>('fulltext-ai-findings-items'); },
     get fulltextAiUseCriteriaBtn() { return getElement<HTMLButtonElement>('fulltext-ai-use-criteria-btn'); },
     get fulltextAiTargetDiv() { return getElement<HTMLElement>('fulltext-ai-target'); },
     get fulltextAiStartBtn() { return getElement<HTMLButtonElement>('fulltext-ai-start-btn'); },

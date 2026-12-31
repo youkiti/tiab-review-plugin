@@ -4,10 +4,10 @@
 import { t } from '../lib/i18n';
 import { criterionLabel, groupByCriterion } from '../lib/fulltext-criterion-findings';
 import type { FulltextCriterionFinding } from '../lib/types';
-import { session, effectiveEvidenceLevel, type HighlightListItem } from './session';
+import { session, type HighlightListItem } from './session';
 
-export function criterionName(key: string): string {
-    return criterionLabel(key, session.excludeReasonItems, t('guide_language') === 'en' ? 'en' : 'ja');
+export function criterionName(key: string, findings: readonly FulltextCriterionFinding[] = []): string {
+    return findings.find(f => f.criterion === key)?.label || criterionLabel(key, session.excludeReasonItems, t('guide_language') === 'en' ? 'en' : 'ja');
 }
 
 function statusLabel(status: FulltextCriterionFinding['status']): string {
@@ -36,13 +36,14 @@ export function renderCriterionGroups(
     items: readonly HighlightListItem[],
     createCard: (item: HighlightListItem) => HTMLElement
 ): void {
-    // 評価は組み入れ・除外の結論を推測させるので、色分けと同じ条件（full）でだけ DOM に入れる
-    const showAssessment = effectiveEvidenceLevel() === 'full';
+    // 評価は組み入れ・除外の結論を推測させる。色分けを Blind 中も見せる設定（full）でも、開示中だけ DOM に入れる
+    const showAssessment = session.aiReveal;
+    appendDiv(list, 'ft-annotation-notice', t('ftPage_findingsCaution'));
     const { groups, rest } = groupByCriterion(findings, items);
     for (const { finding, items: own } of groups) {
         const section = document.createElement('section');
         section.className = 'ft-finding';
-        appendDiv(section, 'ft-finding-head', criterionName(finding.criterion));
+        appendDiv(section, 'ft-finding-head', criterionName(finding.criterion, findings));
         appendDiv(section, 'ft-finding-text', finding.finding);
         if (showAssessment) {
             appendDiv(section, 'ft-finding-assessment',

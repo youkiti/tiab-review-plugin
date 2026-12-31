@@ -213,7 +213,7 @@ function applyHighlightsForCurrentRefImpl(): void {
                 quote: ev.quote,
                 page: ev.page,
                 bbox: ev.bbox,
-                title: ev.criterion ? `${criterionName(ev.criterion)}: ${ev.quote}` : ev.quote,
+                title: ev.criterion ? `${criterionName(ev.criterion, note.criterion_findings)}: ${ev.quote}` : ev.quote,
             });
             items.push({
                 id,

@@ -345,6 +345,8 @@ export type CriterionStatus = 'met' | 'not_met' | 'unclear';
 /** 全文 AI 判定の項目ごとの説明。status と assessment は結論が推測できるので、AI 判定の開示中だけ表示する。 */
 export interface FulltextCriterionFinding {
     criterion: string;
+    /** 実行時の項目名（リストを変えた後も、当時の見出しで出す） */
+    label?: string;
     finding: string;
     status: CriterionStatus;
     assessment: string;
