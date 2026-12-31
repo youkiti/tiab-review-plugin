@@ -4918,8 +4918,8 @@
   "ftPage_aiNoCriteriaConfirm": {
     "message": "The prompt does not contain your eligibility criteria. If you continue, the AI will decide without knowing them, and the results will not be reliable.\n\nWe recommend cancelling and adding the criteria. Continue anyway?"
   },
-  "ftPage_findingsTitle": {
-    "message": "What the paper says, by criterion (AI)"
+  "ftPage_findingsOther": {
+    "message": "Other evidence"
   },
   "ftPage_findingMet": {
     "message": "Met"

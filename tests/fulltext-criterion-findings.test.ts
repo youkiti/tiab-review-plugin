@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXCLUDE_REASON_PRESETS } from '../src/lib/exclude-reason-config';
-import { criterionFindingsPrompt, criterionItems, criterionLabel, normalizeCriterionFindings } from '../src/lib/fulltext-criterion-findings';
+import { criterionFindingsPrompt, criterionItems, criterionLabel, groupByCriterion, normalizeCriterionFindings } from '../src/lib/fulltext-criterion-findings';
 import { buildFulltextPrompt, judgeFulltext } from '../src/lib/gemini-fulltext';
 import { buildPromptFromReviewCriteria, DEFAULT_SCREENING_PROMPT, lacksScreeningCriteria } from '../src/lib/prompt-templates';
 import { DEFAULT_MODEL_CONFIG } from '../src/lib/gemini-api';
@@ -77,4 +77,12 @@ test('judgeFulltext は頼んだときだけスキーマに項目を足し、根
         globalThis.chrome = originalChrome;
         clearSessionApiKey();
     }
+});
+
+test('根拠を項目ごとにまとめ、結びつかない根拠は最後に残す', () => {
+    const finding = (criterion: string) => ({ criterion, finding: 'x', status: 'met' as const, assessment: '' });
+    const items = [{ id: 1, criterion: 'concept' }, { id: 2 }, { id: 3, criterion: 'population' }, { id: 4, criterion: 'context' }, { id: 5, criterion: 'concept' }];
+    const { groups, rest } = groupByCriterion([finding('population'), finding('concept')], items);
+    assert.deepEqual(groups.map(g => g.items.map(i => i.id)), [[3], [1, 5]]);
+    assert.deepEqual(rest.map(i => i.id), [2, 4]);
 });

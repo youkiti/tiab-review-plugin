@@ -4918,8 +4918,8 @@
   "ftPage_aiNoCriteriaConfirm": {
     "message": "プロンプト欄に組み入れ基準が入っていません。このまま実行すると、AI は基準を知らないまま判定するため、結果は当てになりません。\n\nキャンセルして、基準を入れることを勧めます。このまま実行しますか？"
   },
-  "ftPage_findingsTitle": {
-    "message": "項目ごとの説明（AI の下読み）"
+  "ftPage_findingsOther": {
+    "message": "その他の根拠"
   },
   "ftPage_findingMet": {
     "message": "合う"

@@ -10,7 +10,8 @@ import type { HighlightCategory } from './pdf-renderer';
 import { perfSpanSync } from '../lib/perf';
 import { session, effectiveEvidenceLevel, HighlightListItem } from './session';
 import { appendTextWithBreaks } from './page-helpers';
-import { renderCriterionFindings, criterionName } from './criterion-findings-view';
+import { renderCriterionGroups, criterionName } from './criterion-findings-view';
+import { groupByCriterion } from '../lib/fulltext-criterion-findings';
 
 // ---------------------------------------------------------------------------
 // ハイライト表示トグル（スクリーニング用ハイライトのON/OFF、デフォルトON）
@@ -212,7 +213,7 @@ function applyHighlightsForCurrentRefImpl(): void {
                 quote: ev.quote,
                 page: ev.page,
                 bbox: ev.bbox,
-                title: ev.quote,
+                title: ev.criterion ? `${criterionName(ev.criterion)}: ${ev.quote}` : ev.quote,
             });
             items.push({
                 id,
@@ -341,6 +342,11 @@ function renderAnnotationsList(
     const clickable = opts.clickable ?? true;
 
     // n/p ジャンプ・ハイライト連動用の一覧を差し替え、カーソルをリセット
+    // （項目ごとにまとめるときは、n/p が画面の上から順に進むよう並べ替える）
+    if (opts.findings?.length) {
+        const { groups, rest } = groupByCriterion(opts.findings, items);
+        items = [...groups.flatMap(g => g.items), ...rest];
+    }
     session.evidenceItems = items;
     session.evidenceCursor = -1;
 
@@ -364,14 +370,8 @@ function renderAnnotationsList(
         }
     };
 
-    if (opts.findings?.length) {
-        list.appendChild(renderCriterionFindings(opts.findings, items, clickable ? jumpTo : null));
-    }
-
-    if (items.length === 0) {
+    if (items.length === 0 && !opts.findings?.length) {
         appendTruncatedNotice();
-        // 説明があるのに「根拠はまだありません」と出すと矛盾するので出さない
-        if (opts.findings?.length) return;
         const empty = document.createElement('div');
         empty.className = 'ft-annotation-empty';
         // 理由別メッセージは導線案内を含み複数行になるため、改行を <br> として描画する
@@ -396,7 +396,7 @@ function renderAnnotationsList(
 
     appendTruncatedNotice();
 
-    for (const item of items) {
+    const createCard = (item: HighlightListItem): HTMLElement => {
         const card = document.createElement('div');
         card.className = 'ft-annotation-card';
         card.dataset.category = item.category;
@@ -420,8 +420,7 @@ function renderAnnotationsList(
             : item.resolved
                 ? (item.via === 'bbox' ? t('ftPage_pageEstimatedRegion', String(item.page)) : `p.${item.page}`)
                 : t('ftPage_pageUnresolved', String(item.page));
-        meta.textContent = [item.criterion && criterionName(item.criterion), polarityLabel, locLabel]
-            .filter(Boolean).join(' · ');
+        meta.textContent = `${polarityLabel} · ${locLabel}`;
         card.appendChild(meta);
 
         if (clickable) {
@@ -432,6 +431,12 @@ function renderAnnotationsList(
             card.classList.add('ft-annotation-static');
         }
 
-        list.appendChild(card);
+        return card;
+    };
+
+    if (opts.findings?.length) {
+        renderCriterionGroups(list, opts.findings, items, createCard);
+    } else {
+        list.append(...items.map(createCard));
     }
 }

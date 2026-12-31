@@ -1,8 +1,8 @@
-// criterion-findings-view.ts - 全文 AI 判定の「項目ごとの説明」を根拠一覧の上に描く。
+// criterion-findings-view.ts - 全文 AI 判定の説明と根拠を、項目（P・I・C など）ごとの枠にまとめて描く。
 // Blind 中は本文の記述の要約（finding）だけを出し、基準に合うかの評価は開示中だけ出す。
 
 import { t } from '../lib/i18n';
-import { criterionLabel } from '../lib/fulltext-criterion-findings';
+import { criterionLabel, groupByCriterion } from '../lib/fulltext-criterion-findings';
 import type { FulltextCriterionFinding } from '../lib/types';
 import { session, effectiveEvidenceLevel, type HighlightListItem } from './session';
 
@@ -27,35 +27,35 @@ function appendDiv(parent: HTMLElement, className: string, text: string): HTMLEl
 }
 
 /**
- * @param items 描画済みの根拠。項目が同じものへのページのボタンを付ける
- * @param jumpTo 根拠への移動。PDF 上で移動できない表示のときは null
+ * 項目ごとに「項目名 → 説明 → 根拠の引用」の枠を list へ足す。
+ * どの項目にも結びつかない根拠は、最後の「その他の根拠」の枠に入れる。
  */
-export function renderCriterionFindings(
+export function renderCriterionGroups(
+    list: HTMLElement,
     findings: readonly FulltextCriterionFinding[],
     items: readonly HighlightListItem[],
-    jumpTo: ((item: HighlightListItem) => void) | null
-): HTMLElement {
-    const section = document.createElement('section');
-    section.className = 'ft-findings';
+    createCard: (item: HighlightListItem) => HTMLElement
+): void {
     // 評価は組み入れ・除外の結論を推測させるので、色分けと同じ条件（full）でだけ DOM に入れる
     const showAssessment = effectiveEvidenceLevel() === 'full';
-    appendDiv(section, 'ft-findings-title', t('ftPage_findingsTitle'));
-    for (const f of findings) {
-        const row = document.createElement('div');
-        row.className = 'ft-finding';
-        const head = appendDiv(row, 'ft-finding-head', criterionName(f.criterion));
-        for (const item of items.filter(i => i.criterion === f.criterion)) {
-            const page = document.createElement(jumpTo ? 'button' : 'span');
-            page.className = 'ft-finding-page';
-            page.textContent = `p.${item.page}`;
-            if (jumpTo) page.addEventListener('click', () => jumpTo(item));
-            head.appendChild(page);
-        }
-        appendDiv(row, 'ft-finding-text', f.finding);
+    const { groups, rest } = groupByCriterion(findings, items);
+    for (const { finding, items: own } of groups) {
+        const section = document.createElement('section');
+        section.className = 'ft-finding';
+        appendDiv(section, 'ft-finding-head', criterionName(finding.criterion));
+        appendDiv(section, 'ft-finding-text', finding.finding);
         if (showAssessment) {
-            appendDiv(row, 'ft-finding-assessment', [statusLabel(f.status), f.assessment].filter(Boolean).join(': '));
+            appendDiv(section, 'ft-finding-assessment',
+                [statusLabel(finding.status), finding.assessment].filter(Boolean).join(': '));
         }
-        section.appendChild(row);
+        section.append(...own.map(createCard));
+        list.appendChild(section);
     }
-    return section;
+    if (rest.length > 0) {
+        const section = document.createElement('section');
+        section.className = 'ft-finding';
+        appendDiv(section, 'ft-finding-head', t('ftPage_findingsOther'));
+        section.append(...rest.map(createCard));
+        list.appendChild(section);
+    }
 }

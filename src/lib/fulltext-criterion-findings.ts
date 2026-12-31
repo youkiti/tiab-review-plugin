@@ -89,3 +89,15 @@ export function normalizeCriterionFindings(
     }
     return criterionItems(items).flatMap(i => byKey.get(i.key) ?? []);
 }
+
+/** 根拠を項目ごとにまとめる。説明の無い項目の根拠と、項目の無い根拠は rest に入れる。 */
+export function groupByCriterion<T extends { criterion?: string }>(
+    findings: readonly FulltextCriterionFinding[],
+    items: readonly T[]
+): { groups: { finding: FulltextCriterionFinding; items: T[] }[]; rest: T[] } {
+    const keys = new Set(findings.map(f => f.criterion));
+    return {
+        groups: findings.map(finding => ({ finding, items: items.filter(i => i.criterion === finding.criterion) })),
+        rest: items.filter(i => !i.criterion || !keys.has(i.criterion)),
+    };
+}
