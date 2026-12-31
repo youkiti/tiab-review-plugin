@@ -808,6 +808,48 @@ body {
     line-height: 1.4;
 }
 
+/* 項目ごとの説明（根拠一覧の上） */
+.ft-findings {
+    border: 1px solid #c9d8ef;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ft-findings-title,
+.ft-finding-head {
+    font-weight: 600;
+    color: #2c3e7a;
+}
+
+.ft-finding {
+    margin-top: 8px;
+}
+
+.ft-finding-page {
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid #c9d8ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #5b6b8c;
+    font-size: 11px;
+}
+
+button.ft-finding-page {
+    cursor: pointer;
+}
+
+.ft-finding-text {
+    color: #333;
+}
+
+.ft-finding-assessment {
+    color: #555;
+    margin-top: 2px;
+}
+
 /* アノテーションカード */
 .ft-annotation-card {
     border: 1px solid #eee;

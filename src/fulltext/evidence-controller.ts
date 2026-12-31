@@ -5,11 +5,12 @@
 import { t } from '../lib/i18n';
 import { explainEmptyAiEvidence } from '../lib/ai-evidence-empty-reason';
 import type { AiEvidenceEmptyReason } from '../lib/ai-evidence-empty-reason';
-import type { Decision, FulltextLlmDecisionNote } from '../lib/types';
+import type { Decision, FulltextCriterionFinding, FulltextLlmDecisionNote } from '../lib/types';
 import type { HighlightCategory } from './pdf-renderer';
 import { perfSpanSync } from '../lib/perf';
 import { session, effectiveEvidenceLevel, HighlightListItem } from './session';
 import { appendTextWithBreaks } from './page-helpers';
+import { renderCriterionFindings, criterionName } from './criterion-findings-view';
 
 // ---------------------------------------------------------------------------
 // ハイライト表示トグル（スクリーニング用ハイライトのON/OFF、デフォルトON）
@@ -151,6 +152,7 @@ export function renderAiCardsFallback(): void {
     if (!note || !Array.isArray(note.evidence) || note.evidence.length === 0) {
         renderAnnotationsList([], false, {
             emptyMessage: evidenceEmptyMessage(), evidenceTruncated: note?.evidence_truncated ?? false,
+            findings: note?.criterion_findings,
         });
         return;
     }
@@ -163,12 +165,14 @@ export function renderAiCardsFallback(): void {
         page: ev.page,
         resolved: false,
         via: 'none' as const,
+        criterion: ev.criterion,
     }));
 
     renderAnnotationsList(items, note.image_only ?? false, {
         clickable: false,
         notice: t('ftPage_evidenceFallbackNotice'),
         evidenceTruncated: note?.evidence_truncated ?? false,
+        findings: note.criterion_findings,
     });
 }
 
@@ -217,6 +221,7 @@ function applyHighlightsForCurrentRefImpl(): void {
                 page: result.page ?? ev.page,
                 resolved: result.resolved,
                 via: result.via,
+                criterion: ev.criterion,
             });
         });
     }
@@ -224,6 +229,7 @@ function applyHighlightsForCurrentRefImpl(): void {
     renderAnnotationsList(items, note?.image_only ?? session.currentPdfInfo?.isImageOnly ?? false, {
         emptyMessage: evidenceEmptyMessage(),
         evidenceTruncated: note?.evidence_truncated ?? false,
+        findings: note?.criterion_findings,
     });
     session.pdfRenderer.setHighlightsVisible(session.highlightEnabled);
 }
@@ -311,6 +317,10 @@ interface AnnotationListOptions {
      * （AI判定が存在すること自体が漏れるため）。
      */
     evidenceTruncated?: boolean;
+    /**
+     * 項目ごとの説明。表示レベル none の経路からは渡さないこと（AI判定が存在すること自体が漏れるため）。
+     */
+    findings?: FulltextCriterionFinding[];
     /** カードクリックでのスクロールを有効にするか（PDF.js 描画時のみ true）。既定 true */
     clickable?: boolean;
     /** 一覧先頭に出す注意書き（フォールバック表示モードの説明など） */
@@ -342,8 +352,26 @@ function renderAnnotationsList(
         list.appendChild(notice);
     };
 
+    const jumpTo = (item: HighlightListItem) => {
+        session.evidenceCursor = session.evidenceItems.findIndex(i => i.id === item.id);
+        // オーバーレイ非表示中は（不可視要素へは scrollIntoView が効かないため）ページ単位で送る
+        if (item.resolved && session.highlightEnabled) {
+            // Issue #151（#150 工程0）: tiab:pdf.evidenceJump として計測（根拠カードからのジャンプ）。
+            perfSpanSync('tiab:pdf.evidenceJump', () => session.pdfRenderer?.scrollToHighlight(item.id));
+            session.pdfRenderer?.flashHighlight(item.id);
+        } else {
+            session.pdfRenderer?.scrollToPage(item.page);
+        }
+    };
+
+    if (opts.findings?.length) {
+        list.appendChild(renderCriterionFindings(opts.findings, items, clickable ? jumpTo : null));
+    }
+
     if (items.length === 0) {
         appendTruncatedNotice();
+        // 説明があるのに「根拠はまだありません」と出すと矛盾するので出さない
+        if (opts.findings?.length) return;
         const empty = document.createElement('div');
         empty.className = 'ft-annotation-empty';
         // 理由別メッセージは導線案内を含み複数行になるため、改行を <br> として描画する
@@ -392,23 +420,14 @@ function renderAnnotationsList(
             : item.resolved
                 ? (item.via === 'bbox' ? t('ftPage_pageEstimatedRegion', String(item.page)) : `p.${item.page}`)
                 : t('ftPage_pageUnresolved', String(item.page));
-        meta.textContent = `${polarityLabel} · ${locLabel}`;
+        meta.textContent = [item.criterion && criterionName(item.criterion), polarityLabel, locLabel]
+            .filter(Boolean).join(' · ');
         card.appendChild(meta);
 
         if (clickable) {
             // クリックで該当ハイライト（解決済み）またはページ先頭（縮退）へスクロールし、
             // スクロール先のハイライトを一時強調して見つけやすくする
-            card.addEventListener('click', () => {
-                session.evidenceCursor = session.evidenceItems.findIndex(i => i.id === item.id);
-                // オーバーレイ非表示中は（不可視要素へは scrollIntoView が効かないため）ページ単位で送る
-                if (item.resolved && session.highlightEnabled) {
-                    // Issue #151（#150 工程0）: tiab:pdf.evidenceJump として計測（根拠カードからのジャンプ）。
-                    perfSpanSync('tiab:pdf.evidenceJump', () => session.pdfRenderer?.scrollToHighlight(item.id));
-                    session.pdfRenderer?.flashHighlight(item.id);
-                } else {
-                    session.pdfRenderer?.scrollToPage(item.page);
-                }
-            });
+            card.addEventListener('click', () => jumpTo(item));
         } else {
             card.classList.add('ft-annotation-static');
         }

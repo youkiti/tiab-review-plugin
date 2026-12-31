@@ -4906,6 +4906,30 @@
   "ftPage_imageOnlyNotice": {
     "message": "⚠ Because this is a scanned-image PDF, highlight positions are based on the AI's estimated region (accuracy may be reduced)."
   },
+  "ftPage_aiUseCriteria": {
+    "message": "📋 Use review criteria"
+  },
+  "ftPage_aiFindingsOption": {
+    "message": "Also explain each criterion"
+  },
+  "ftPage_aiFindingsNote": {
+    "message": "For each item in the exclusion-reason list (such as population, concept and context), the AI explains what the paper says, in your display language. While blinded, only this explanation is shown; whether the criterion is met appears only when AI decisions are revealed. The longer output takes a little more time and cost."
+  },
+  "ftPage_aiNoCriteriaConfirm": {
+    "message": "The prompt does not contain your eligibility criteria. If you continue, the AI will decide without knowing them, and the results will not be reliable.\n\nWe recommend cancelling and adding the criteria. Continue anyway?"
+  },
+  "ftPage_findingsTitle": {
+    "message": "What the paper says, by criterion (AI)"
+  },
+  "ftPage_findingMet": {
+    "message": "Met"
+  },
+  "ftPage_findingNotMet": {
+    "message": "Not met"
+  },
+  "ftPage_findingUnclear": {
+    "message": "Unclear"
+  },
   "ftPage_evidenceTruncatedNotice": {
     "message": "⚠ Gemini stopped partway through a quotation, so some of the AI's evidence is missing."
   },

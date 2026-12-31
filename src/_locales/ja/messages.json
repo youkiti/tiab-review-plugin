@@ -4906,6 +4906,30 @@
   "ftPage_imageOnlyNotice": {
     "message": "⚠ スキャン画像PDFのため、ハイライト位置はAIの領域推定に基づきます（精度が落ちる場合があります）。"
   },
+  "ftPage_aiUseCriteria": {
+    "message": "📋 レビュー基準を入れる"
+  },
+  "ftPage_aiFindingsOption": {
+    "message": "項目ごとの説明も書かせる"
+  },
+  "ftPage_aiFindingsNote": {
+    "message": "P・C・C などの項目（除外理由リスト）ごとに、本文に何が書いてあるかを画面の表示言語で説明します。Blind 中は説明だけを表示し、基準に合うかどうかの評価は AI 判定の開示中だけ表示します。出力が増えるため、費用と時間が少し増えます。"
+  },
+  "ftPage_aiNoCriteriaConfirm": {
+    "message": "プロンプト欄に組み入れ基準が入っていません。このまま実行すると、AI は基準を知らないまま判定するため、結果は当てになりません。\n\nキャンセルして、基準を入れることを勧めます。このまま実行しますか？"
+  },
+  "ftPage_findingsTitle": {
+    "message": "項目ごとの説明（AI の下読み）"
+  },
+  "ftPage_findingMet": {
+    "message": "合う"
+  },
+  "ftPage_findingNotMet": {
+    "message": "合わない"
+  },
+  "ftPage_findingUnclear": {
+    "message": "決められない"
+  },
   "ftPage_evidenceTruncatedNotice": {
     "message": "⚠ Gemini が引用を途中で打ち切ったため、AIの根拠の一部が欠けています。"
   },

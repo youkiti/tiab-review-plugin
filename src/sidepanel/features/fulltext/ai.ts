@@ -46,7 +46,7 @@ import {
     downloadDriveFile,
     describeDriveAccessError,
 } from '../../../lib/drive-api';
-import { judgeFulltext, buildFulltextPrompt, FULLTEXT_PROMPT_VERSION } from '../../../lib/gemini-fulltext';
+import { judgeFulltext, buildFulltextPrompt, FULLTEXT_FINDINGS_PROMPT_VERSION, FULLTEXT_PROMPT_VERSION } from '../../../lib/gemini-fulltext';
 import { normalizeExcludeReasonKey } from '../../../lib/exclude-reasons';
 import { generateLlmReviewerId } from '../../../lib/llm-reviewer-id';
 import { getModelConfig, findModelConfig, AVAILABLE_MODELS } from '../../../lib/gemini-api';
@@ -63,7 +63,12 @@ import { judgeTypeSafePdf } from './ai-typesafe';
 // 別名の動的 import にすると、起動コードのチャンク名の表が増える。
 import * as geminiDecision from './ai-gemini-decision';
 import { getClientVersion } from '../../../lib/client-version';
-import { DEFAULT_SCREENING_PROMPT, generateScreeningPromptFromCriteria } from '../../../lib/prompt-templates';
+import {
+    buildPromptFromReviewCriteria,
+    DEFAULT_SCREENING_PROMPT,
+    generateScreeningPromptFromCriteria,
+    lacksScreeningCriteria,
+} from '../../../lib/prompt-templates';
 import { recordPromptTemplate } from '../../../lib/llm-prompt-record';
 import { sentGenerationSettings } from '../../../lib/model-generation-settings';
 import {
@@ -185,6 +190,31 @@ function renderModelNote(): void {
     const model = dom.fulltextAiModelSelect.value;
     note.textContent = t(isGeminiDecisionModel(model) ? 'ftPage_aiDecisionNote' : 'ftPage_aiJevNote');
     note.classList.toggle('hidden', !isFulltextTypeSafeModel(model) && !isGeminiDecisionModel(model));
+    // 文章を返すのは生成型の Gemini だけなので、ほかのモデルでは項目ごとの説明を選ばせない
+    dom.fulltextAiFindingsRow.classList.toggle('hidden', !supportsFindings(model));
+}
+
+/** 項目ごとの説明を書けるモデルか（生成型の Gemini だけ） */
+function supportsFindings(modelId: string): boolean {
+    return !isFulltextTypeSafeModel(modelId) && !isGeminiDecisionModel(modelId);
+}
+
+/** 項目ごとの説明を書かせる言語。画面の表示言語に合わせる。 */
+function uiLanguage(): 'ja' | 'en' {
+    return t('guide_language') === 'en' ? 'en' : 'ja';
+}
+
+/**
+ * レビュー基準をプロンプト欄へ入れる。自動では入れず、押したときだけ入れる
+ * （TiAb の「抄録レビューの基準をコピー」と同じ扱い）。
+ */
+function handleUseReviewCriteria(): void {
+    const text = state.reviewCriteria?.text.trim();
+    if (!text) return;
+    const input = dom.fulltextAiPromptInput;
+    if (!lacksScreeningCriteria(input.value) && !confirm(t('criteria_importConfirmOverwrite'))) return;
+    input.value = buildPromptFromReviewCriteria(text);
+    input.focus();
 }
 
 /**
@@ -249,6 +279,7 @@ export function renderFulltextAi(): void {
         session.aiInitialized = true;
         void prefillPrompt();
     }
+    dom.fulltextAiUseCriteriaBtn.classList.toggle('hidden', !state.reviewCriteria?.text.trim());
     syncScopeRadios();
     updateAiTargetCount();
     // 判定済み ref_id を Decisions タブから取り直し、件数表示も更新する
@@ -571,6 +602,13 @@ async function handleStartAiBatch(): Promise<void> {
 
     const isTypeSafe = isFulltextTypeSafeModel(modelId);
     const isDecision = isGeminiDecisionModel(modelId);
+    // 基準の無い判定は、AI が基準を作り上げてしまい当てにならない
+    if (lacksScreeningCriteria(dom.fulltextAiPromptInput.value) && !confirm(t('ftPage_aiNoCriteriaConfirm'))) {
+        dom.fulltextAiPromptInput.focus();
+        return;
+    }
+    const withFindings = supportsFindings(modelId) && dom.fulltextAiFindingsCheckbox.checked;
+    const language = withFindings ? uiLanguage() : 'ja';
     const apiKey = await (isTypeSafe ? getEffectiveTypeSafeApiKey() : getEffectiveApiKey());
     if (!apiKey) {
         showToast(t(isTypeSafe ? 'llm_typeSafeApiKeyRequired' : 'llm_apiKeyRequired'));
@@ -624,6 +662,8 @@ async function handleStartAiBatch(): Promise<void> {
     dom.fulltextAiLogDiv.innerHTML = '';
     dom.fulltextAiModelSelect.disabled = true;
     dom.fulltextAiPromptInput.disabled = true;
+    dom.fulltextAiFindingsCheckbox.disabled = true;
+    dom.fulltextAiUseCriteriaBtn.disabled = true;
     setScopeRadiosDisabled(true);
     if (refetchFailed) appendLog(t('fulltext_aiJudgedRefetchFailed'), 'log-warn');
 
@@ -642,9 +682,10 @@ async function handleStartAiBatch(): Promise<void> {
         ...sentGenerationSettings(modelConfig.model, modelConfig),
         ...await recordPromptTemplate(
             decisionPrompt ?? (isTypeSafe ? buildTypeSafeFulltextPromptRecord(screeningPrompt, state.excludeReasonItems)
-                : buildFulltextPrompt(screeningPrompt, 'ja', state.excludeReasonItems)),
+                : buildFulltextPrompt(screeningPrompt, language, state.excludeReasonItems, withFindings)),
             decisionModule ? decisionModule.GEMINI_DECISION_FULLTEXT_PROMPT_VERSION
-                : isTypeSafe ? TYPESAFE_FULLTEXT_PROMPT_VERSION : FULLTEXT_PROMPT_VERSION
+                : isTypeSafe ? TYPESAFE_FULLTEXT_PROMPT_VERSION
+                    : withFindings ? FULLTEXT_FINDINGS_PROMPT_VERSION : FULLTEXT_PROMPT_VERSION
         ),
         // フルテキストAI判定の判定基準は TiAb の criteria_snapshot（LlmCriteria）とそのまま
         // 対応しない。buildEffectivePrompt() は llm_criteria をプロンプト生成の入力の1つとして
@@ -682,7 +723,7 @@ async function handleStartAiBatch(): Promise<void> {
     await executeAiBatchRun(
         { spreadsheetId, reviewerId, executionId, targets, run, isCurrentRun, initialExecution, executionLogWritten },
         {
-            judgeOne: ref => judgeOne(ref, screeningPrompt, modelConfig, reviewerId, executionId, modelId, spreadsheetId),
+            judgeOne: ref => judgeOne(ref, screeningPrompt, modelConfig, reviewerId, executionId, modelId, spreadsheetId, withFindings, language),
             setFulltextAiActiveRound,
             updateLlmExecution,
             saveLlmExecution,
@@ -696,6 +737,8 @@ async function handleStartAiBatch(): Promise<void> {
                 dom.fulltextAiStopBtn.disabled = false;
                 dom.fulltextAiModelSelect.disabled = false;
                 dom.fulltextAiPromptInput.disabled = false;
+                dom.fulltextAiFindingsCheckbox.disabled = false;
+                dom.fulltextAiUseCriteriaBtn.disabled = false;
                 setScopeRadiosDisabled(false);
                 updateAiTargetCount();
                 void renderRounds();
@@ -713,7 +756,9 @@ async function judgeOne(
     reviewerId: string,
     executionId: string,
     requestedModel: string,
-    spreadsheetId: string
+    spreadsheetId: string,
+    withFindings: boolean,
+    language: 'ja' | 'en'
 ): Promise<{ decision: 'include' | 'exclude' | 'maybe'; evidenceTruncated: boolean }> {
     const fileId = ref.fulltext_url ? extractDriveFileId(ref.fulltext_url) : null;
     // i18n文言（t()）に依存したエラーだと表示言語が変わったときに分類が壊れるため、
@@ -770,7 +815,7 @@ async function judgeOne(
             imageOnly = false;
         } else {
             ({ output, usageMetadata, responseMetadata, evidenceTruncated } = await judgeFulltext(
-                bytes, screeningPrompt, modelConfig, 'ja', undefined, state.excludeReasonItems
+                bytes, screeningPrompt, modelConfig, language, undefined, state.excludeReasonItems, withFindings
             ));
         }
     } catch (err) {
@@ -810,10 +855,12 @@ async function judgeOne(
         exclude_reason_category_raw: output.exclude_reason_category && output.exclude_reason_category !== normalizedReasonKey
             ? output.exclude_reason_category
             : undefined,
+        criterion_findings: output.criterion_findings,
         evidence: output.evidence,
         image_only: imageOnly,
         evidence_truncated: evidenceTruncated ? true : undefined,
-        prompt_version: decisionModule ? decisionModule.GEMINI_DECISION_FULLTEXT_PROMPT_VERSION : isTypeSafe ? TYPESAFE_FULLTEXT_PROMPT_VERSION : FULLTEXT_PROMPT_VERSION,
+        prompt_version: decisionModule ? decisionModule.GEMINI_DECISION_FULLTEXT_PROMPT_VERSION : isTypeSafe ? TYPESAFE_FULLTEXT_PROMPT_VERSION
+            : withFindings ? FULLTEXT_FINDINGS_PROMPT_VERSION : FULLTEXT_PROMPT_VERSION,
         ...typeSafeNote,
         usageMetadata,
     };
@@ -896,6 +943,7 @@ function handleScopeChange(scope: FulltextAiScope): void {
 
 export function setupFulltextAiListeners(): void {
     dom.fulltextAiModelSelect.addEventListener('change', renderModelNote);
+    dom.fulltextAiUseCriteriaBtn.addEventListener('click', handleUseReviewCriteria);
     dom.fulltextAiStartBtn?.addEventListener('click', () => { void handleStartAiBatch(); });
     dom.fulltextAiStopBtn?.addEventListener('click', () => {
         dom.fulltextAiStopBtn.disabled = false;
