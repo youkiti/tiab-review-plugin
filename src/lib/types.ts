@@ -336,6 +336,20 @@ export interface FulltextEvidence {
     bbox?: [number, number, number, number];
     /** 組み入れ寄り(include) / 除外寄り(exclude) どちらの根拠か */
     polarity?: 'include' | 'exclude';
+    /** どの項目の根拠か（除外理由リストのキー）。項目ごとの説明を付けた実行だけが持つ。 */
+    criterion?: string;
+}
+
+export type CriterionStatus = 'met' | 'not_met' | 'unclear';
+
+/** 全文 AI 判定の項目ごとの説明。status と assessment は結論が推測できるので、AI 判定の開示中だけ表示する。 */
+export interface FulltextCriterionFinding {
+    criterion: string;
+    /** 実行時の項目名（リストを変えた後も、当時の見出しで出す） */
+    label?: string;
+    finding: string;
+    status: CriterionStatus;
+    assessment: string;
 }
 
 /**
@@ -353,6 +367,8 @@ export interface FulltextJudgeOutput {
      * 保存・表示に使う前に必ず `normalizeExcludeReasonKey()` でそのときの理由リストへ正規化する。
      */
     exclude_reason_category?: string;
+    /** 項目ごとの説明。オプションを付けた実行だけが持つ。 */
+    criterion_findings?: FulltextCriterionFinding[];
     evidence: FulltextEvidence[];
 }
 
@@ -384,6 +400,8 @@ export interface FulltextLlmDecisionNote {
     fulltext_truncated?: boolean;
     /** 本文から参考文献の節を除いたか。 */
     references_removed?: boolean;
+    /** 項目ごとの説明。オプションを付けた実行だけが持つ。 */
+    criterion_findings?: FulltextCriterionFinding[];
     evidence: FulltextEvidence[];
     /** スキャン(画像only)PDFだったか。ハイライト精度の注意表示に使う。 */
     image_only?: boolean;

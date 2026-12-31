@@ -4906,6 +4906,51 @@
   "ftPage_imageOnlyNotice": {
     "message": "⚠ Because this is a scanned-image PDF, highlight positions are based on the AI's estimated region (accuracy may be reduced)."
   },
+  "ftPage_aiUseCriteria": {
+    "message": "📋 Use review criteria"
+  },
+  "ftPage_aiFindingsOption": {
+    "message": "Also explain each criterion"
+  },
+  "ftPage_aiFindingsNote": {
+    "message": "For each item in the exclusion-reason list (such as population, concept and context), the AI explains what the paper says, in your display language. While blinded, only this explanation is shown; whether the criterion is met appears only when AI decisions are revealed. The longer output takes a little more time and cost."
+  },
+  "ftPage_aiFindingsItems": {
+    "message": "Items to explain: $1. If these are wrong, edit \"Exclusion reasons\" at the top before running (admins only)."
+  },
+  "ftPage_aiStartWithFindings": {
+    "message": "Start batch AI judging (with explanations)"
+  },
+  "ftPage_aiStartWithoutFindings": {
+    "message": "Start batch AI judging (no explanations)"
+  },
+  "ftPage_aiNoTargetJudged": {
+    "message": "No targets. To redo references that already have an AI decision, choose \"None adopted\" under Judgment rounds below, then run again."
+  },
+  "ftPage_aiPartialConfirm": {
+    "message": "This run covers only the $1 references without an AI decision.\n\nWhen it finishes, this run becomes the adopted round, and the AI decisions and explanations for the other $2 references will no longer appear on screen or in the totals (they are kept, and you can switch back under Judgment rounds).\n\nTo redo everything together, cancel and choose \"None adopted\" under Judgment rounds first. Run anyway?"
+  },
+  "ftPage_reasonRerunNote": {
+    "message": "Saving does not change AI decisions or explanations from earlier runs. To get explanations for the new items, run the AI judging again."
+  },
+  "ftPage_findingsCaution": {
+    "message": "This is an AI pre-read. It can miss things or be wrong, so check the text before you decide."
+  },
+  "ftPage_aiNoCriteriaConfirm": {
+    "message": "The prompt does not contain your eligibility criteria. If you continue, the AI will decide without knowing them, and the results will not be reliable.\n\nWe recommend cancelling and adding the criteria. Continue anyway?"
+  },
+  "ftPage_findingsOther": {
+    "message": "Other evidence"
+  },
+  "ftPage_findingMet": {
+    "message": "Met"
+  },
+  "ftPage_findingNotMet": {
+    "message": "Not met"
+  },
+  "ftPage_findingUnclear": {
+    "message": "Unclear"
+  },
   "ftPage_evidenceTruncatedNotice": {
     "message": "⚠ Gemini stopped partway through a quotation, so some of the AI's evidence is missing."
   },

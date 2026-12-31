@@ -24,7 +24,7 @@ import {
     resetFulltextResultsSession,
     applyFulltextModeVisibility,
 } from './results';
-import { setupFulltextAiListeners, resetFulltextAiSession } from './ai';
+import { setupFulltextAiListeners, renderFindingsState, resetFulltextAiSession } from './ai';
 import {
     renderFulltextAssignmentRow,
     setupFulltextAssignmentListeners,
@@ -650,6 +650,8 @@ function toggleReasonEditor(): void {
         onSaved: () => {
             div.classList.add('hidden');
             renderFulltextTab();
+            // AI判定の画面を開いたままリストを変えたとき、「説明する項目」も新しくする
+            renderFindingsState();
         },
         onClose: () => div.classList.add('hidden'),
     });
@@ -1211,6 +1213,9 @@ function resetFulltextDom(): void {
     // 選択肢の先頭は Gemini の最初のモデル（今の初期と同じ）
     if (dom.fulltextAiModelSelect.options.length > 0) dom.fulltextAiModelSelect.selectedIndex = 0;
     dom.fulltextAiModelSelect.disabled = false;
+    dom.fulltextAiFindingsCheckbox.checked = false;
+    dom.fulltextAiFindingsCheckbox.disabled = false;
+    dom.fulltextAiUseCriteriaBtn.disabled = false;
     dom.fulltextAiScopeProjectRadio.checked = DEFAULT_FULLTEXT_AI_SCOPE === 'project';
     dom.fulltextAiScopeAssignedRadio.checked = DEFAULT_FULLTEXT_AI_SCOPE === 'assigned';
     dom.fulltextAiScopeProjectRadio.disabled = false;

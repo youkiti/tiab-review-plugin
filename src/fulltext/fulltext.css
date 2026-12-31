@@ -808,6 +808,36 @@ body {
     line-height: 1.4;
 }
 
+/* 項目ごとの枠（項目名 → 説明 → 根拠の引用） */
+.ft-finding {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 6px;
+    border: 1px solid #c9d8ef;
+    border-radius: 4px;
+    padding: 0 8px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ft-finding-head {
+    margin: 0 -8px;
+    padding: 4px 8px;
+    background: #eef3fb;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2c3e7a;
+}
+
+.ft-finding-text {
+    color: #333;
+}
+
+.ft-finding-assessment {
+    color: #555;
+}
+
 /* アノテーションカード */
 .ft-annotation-card {
     border: 1px solid #eee;

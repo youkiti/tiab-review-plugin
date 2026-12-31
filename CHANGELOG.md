@@ -10,6 +10,15 @@ For changes up to v0.54.0, see the [commit history](https://github.com/youkiti/t
 判定や数値、Methods の記述に影響した不具合は、影響した版とともに [KNOWN_ISSUES.md](KNOWN_ISSUES.md) に載せています。
 Bugs that affected decisions, numbers, or what is reported in Methods are listed with the affected versions in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+## 未リリース / Unreleased
+
+### AI 判定に影響する変更 / Changes that affect AI screening
+
+- 全文の AI 判定に、「項目ごとの説明も書かせる」オプションを足した（既定はオフ）。除外理由リストの項目（P・C・C など）ごとに、本文に何が書いてあるかを画面の表示言語で説明し、根拠の引用と結びつける。Blind 中は説明だけを表示し、基準に合うかどうかの評価は AI 判定の開示中だけ表示する。オンの実行ではプロンプトが変わり、版は `fulltext-v2.1.0-findings` と記録される。オフの実行のプロンプト（`fulltext-v2.0.0`）は変えていない。対象は生成型の Gemini だけ。オンの判定の精度は、ベンチマークでは確かめていない。
+  Full-text AI screening gains an option, "Also explain each criterion" (off by default). For each item in the exclusion-reason list (such as population, concept and context), the AI explains what the paper says in your display language and links it to the quoted evidence. While blinded, only the explanation is shown; whether the criterion is met appears only when AI decisions are revealed. Runs with the option on use a different prompt, recorded as `fulltext-v2.1.0-findings`. The prompt for runs with the option off (`fulltext-v2.0.0`) is unchanged. Generative Gemini models only. The accuracy of runs with the option on has not been benchmarked.
+- 全文の AI 判定で、プロンプト欄に組み入れ基準が入っていない（空欄、または初期値のまま）ときは、実行の前に警告するようにした。これまでは警告なしで、基準を知らないまま判定していた。レビュー基準をプロンプト欄へ入れるボタンも足した。採用ラウンドで判定済みの文献があるまま残りだけを実行するときは、採用が新しい実行へ切り替わることを確認するようにした。
+  Full-text AI screening now warns you before running when the prompt contains no eligibility criteria (empty, or still the default text). Until now it ran without warning, and the AI decided without knowing the criteria. A new button puts your review criteria into the prompt. It also asks for confirmation when a run covers only the remaining references, because the adopted round then switches to the new run.
+
 ## v0.61.0（2026-12-27）
 
 ### 画面 / Interface

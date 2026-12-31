@@ -105,6 +105,11 @@ function render(options: ReasonEditorOptions): void {
         keyNote.className = 'ft-reason-editor-note';
         keyNote.textContent = t('ftReason_keyNote');
         container.appendChild(keyNote);
+
+        const rerunNote = document.createElement('div');
+        rerunNote.className = 'ft-reason-editor-note';
+        rerunNote.textContent = t('ftPage_reasonRerunNote');
+        container.appendChild(rerunNote);
     }
 
     container.appendChild(buildFooter(options));
@@ -203,7 +208,9 @@ function buildAddRow(options: ReasonEditorOptions): HTMLElement {
             ...options.usageCounts.keys(),
             ...(state.excludeReasonConfig?.retiredKeys ?? []),
         ];
-        session.draft.push({ key: nextExcludeReasonKey(usedKeys), label: '', labelEn: '' });
+        // 末尾は「どれにも当たらないとき」の受け皿で、AI の説明の項目にもならないので、その手前に足す
+        session.draft.splice(Math.max(session.draft.length - 1, 0), 0,
+            { key: nextExcludeReasonKey(usedKeys), label: '', labelEn: '' });
         render(options);
     });
     row.appendChild(addBtn);

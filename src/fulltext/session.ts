@@ -118,6 +118,8 @@ export interface HighlightListItem {
     page: number;
     resolved: boolean;
     via: 'text' | 'bbox' | 'none';
+    /** どの項目の根拠か（除外理由リストのキー） */
+    criterion?: string;
 }
 
 /**
