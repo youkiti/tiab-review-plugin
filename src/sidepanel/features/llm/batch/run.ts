@@ -23,10 +23,9 @@ import {
     setSingleActiveRun,
     getRunForBatchId,
     getLlmExecutions,
-    getDecisionsByReviewerId,
     getBatchIdsForRun,
     findRunByConfigHash,
-    getJudgedRefIdsForBatches,
+    getDecisionsForBatches,
 } from '../../../../lib/sheets-api';
 import { computeConfigHash } from '../../../../lib/llm-config-hash';
 import { getManualTier } from '../../../../lib/storage';
@@ -51,6 +50,8 @@ import {
 } from '../../../store/compat';
 import { getAssignedSetsForUser, getReferenceAssignmentSet } from '../../assignment';
 import {
+    collectJudgedRefIds,
+    mergeRunDecisions,
     selectBatchTargetsByJudgedRefIds,
     BATCH_MAX_COUNT_ALL,
 } from '../../../../lib/llm-batch-target';
@@ -167,6 +168,7 @@ export async function handleStartBatch() {
     // 最新の Run/Batch と「その Run で判定済みの ref_id」を読み直して対象を確定する。
     let configHash: string;
     let matchedRun: LlmRun | null;
+    let priorDecisions: Decision[];
     let targetRefs: typeof state.references;
     try {
         configHash = await computeConfigHash({
@@ -181,7 +183,8 @@ export async function handleStartBatch() {
         const judgedBatchIds = matchedRun
             ? await getBatchIdsForRun(spreadsheetId, matchedRun.run_id)
             : new Set<string>();
-        const judgedRefIds = await getJudgedRefIdsForBatches(spreadsheetId, judgedBatchIds);
+        priorDecisions = await getDecisionsForBatches(spreadsheetId, judgedBatchIds);
+        const judgedRefIds = collectJudgedRefIds(priorDecisions, judgedBatchIds);
 
         // 対象文献を取得（この Run で未判定のもの・件数上限を適用。人間の判定有無では絞り込まない）
         // 選択モードでは対象の母集合を選択済み ref_id に差し替え、実行上限は無視して選んだ分を全部投げる
@@ -217,7 +220,7 @@ export async function handleStartBatch() {
     const isCurrentBatch = () => state.batchAbortController === abortController;
     // 保存できた判定。Store の currentBatchDecisions は初期化されうるので件数計算にはこちらを使う
     const savedDecisions: Decision[] = [];
-    syncSetCurrentBatchDecisions([]);
+    syncSetCurrentBatchDecisions(mergeRunDecisions(priorDecisions, savedDecisions));
 
     // 中断・エラー時にも finally で履歴行を実件数で更新するため、
     // try 開始前に execution_id を保持する変数を用意しておく
@@ -312,7 +315,7 @@ export async function handleStartBatch() {
                 await appendDecisions(spreadsheetId, decisions);
                 savedDecisions.push(...decisions);
                 if (isCurrentBatch()) {
-                    syncSetCurrentBatchDecisions([...savedDecisions]);
+                    syncSetCurrentBatchDecisions(mergeRunDecisions(priorDecisions, savedDecisions));
                 }
             },
             // confirmed Run 配下のバッチは保存時点で include/exclude を確定させる
@@ -528,11 +531,14 @@ export async function handleRetryFailed() {
         if (!run) {
             throw new Error('リトライ元の実行に対応する Run が見つかりません。実行履歴を読み直してください。');
         }
-        const saved = await getDecisionsByReviewerId(spreadsheetId, executionId);
-        savedDecisions = saved.map(row => row.decision);
+        const batchIds = await getBatchIdsForRun(spreadsheetId, run.run_id);
+        batchIds.add(executionId);
+        const runDecisions = await getDecisionsForBatches(spreadsheetId, batchIds);
+        savedDecisions = runDecisions.filter(d => d.reviewer_id.trim() === executionId);
+        const priorDecisions = runDecisions.filter(d => d.reviewer_id.trim() !== executionId);
         retryStarted = true;
         if (isCurrentBatch()) {
-            syncSetCurrentBatchDecisions([...savedDecisions]);
+            syncSetCurrentBatchDecisions(mergeRunDecisions(priorDecisions, savedDecisions));
             state.setCurrentExecutionId(executionId);
             dom.retryFailedBtn.classList.add('hidden');
             syncClearFailedRefIds();
@@ -561,7 +567,7 @@ export async function handleRetryFailed() {
                 await appendDecisions(spreadsheetId, decisions);
                 savedDecisions.push(...decisions);
                 if (isCurrentBatch()) {
-                    syncSetCurrentBatchDecisions([...savedDecisions]);
+                    syncSetCurrentBatchDecisions(mergeRunDecisions(priorDecisions, savedDecisions));
                 }
             },
         });

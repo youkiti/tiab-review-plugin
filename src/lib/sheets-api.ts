@@ -125,7 +125,7 @@ export {
     getActiveLlmRun,
     getRunForBatchId,
     getBatchIdsForRun,
-    getJudgedRefIdsForBatches,
+    getDecisionsForBatches,
     setSingleActiveRun,
 } from './sheets/llm-history';
 export {

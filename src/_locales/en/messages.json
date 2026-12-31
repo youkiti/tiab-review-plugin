@@ -80,7 +80,7 @@
   "llmExt_localTesting": { "message": "Testing the connection. The first request may take several minutes while the model loads…" },
   "llmExt_localSuccess": { "message": "Connection test succeeded ($1 models)." },
   "llm_validationKeyUnopened": {
-    "message": "Comparison with reviewers' decisions is unavailable because other reviewers' decisions are hidden (the key has not been opened). Comparison becomes available when an administrator opens the key."
+    "message": "The key is closed, so other reviewers' decisions are hidden and comparison is unavailable. Once reviewers have finished screening independently, an administrator should open the key in the Manual tab. Everyone will then see each other's decisions."
   },
   "llm_validationCriterion": {
     "message": "Acceptance criterion: miss rate"
@@ -89,7 +89,7 @@
     "message": "% or less"
   },
   "llm_validationHelp": {
-    "message": "Before using AI decisions, compare them with reviewers' decisions to check whether the miss rate is within this limit. Save it before the run to report it as a prespecified criterion."
+    "message": "Before using AI decisions, compare them with human decisions to check that the miss rate is at or below this limit. A miss rate of 5% or less means sensitivity of at least 95%. Choose the references to screen first, the AI threshold and this criterion before the run, then save the criterion so you can report it as prespecified in your paper."
   },
   "llm_validationSave": {
     "message": "Save acceptance criterion"
@@ -106,6 +106,9 @@
   "llm_validationTitle": {
     "message": "Comparison with reviewers (within-review validation)"
   },
+  "llm_validationScope": {
+    "message": "The comparison covers all references with a decision from this AI run and complete human decisions. Assignment set filters do not apply, and some references may have only one assigned reviewer. To limit validation to your validation sample, confirm the threshold and record the results before reviewers start screening the remaining references."
+  },
   "llm_validationCounts": {
     "message": "Compared: $1 records ($2 included and $3 excluded by reviewers)."
   },
@@ -116,7 +119,7 @@
     "message": "Missed: $1 (miss rate $2%). Records excluded by reviewers and included by AI: $3 (specificity $4%). Agreement $5%."
   },
   "llm_validation_pass": {
-    "message": "Meets the acceptance criterion (miss rate at most $1%)."
+    "message": "The miss rate was $2%, meeting the acceptance criterion of $1% or less. Reviewers included $3 references."
   },
   "llm_validation_fail": {
     "message": "Does not meet the acceptance criterion (miss rate at most $1%). At this threshold, AI misses $2% of the records included by reviewers."
@@ -2862,7 +2865,7 @@
     "message": "💾 Confirm Threshold & Save to Google Spreadsheet"
   },
   "llm_thresholdNote": {
-    "message": "* After confirmation, decisions will be recorded in the Decisions sheet"
+    "message": "Confirming makes this AI run active for screening. While the key is open, confirmation also records the validation results. Confirming again overwrites them. If the acceptance criterion is unmet, continue human screening without confirming."
   },
   "llm_thresholdSaved": {
     "message": "Threshold confirmed and saved to Google Spreadsheet"
@@ -3029,7 +3032,7 @@
     "message": "No saved LLM decisions were found for reapply"
   },
   "llm_completedConfirm": {
-    "message": "ML screening complete.\n\nWould you like to review the results in the Manual tab?\n(Select \"All\" or \"Include\"/\"Exclude\" in the filter to see the results)"
+    "message": "AI decisions confirmed.\n\nWould you like to review the results in the Manual tab?\n\nWhile the key is open, find the \"🤖 AI\" row under \"Reviewers\" in the Manual tab. Leave only the decisions you want to see (Include, Exclude, Maybe) checked to filter references by AI decision. You can also filter by assignment set at the same time. There's no need to split the references and import them again."
   },
   "llm_featureLoading": {
     "message": "Loading AI features…"
@@ -3493,7 +3496,7 @@
     "message": "Create Assignment Sets"
   },
   "assignment_wizardIntro": {
-    "message": "When splitting a review across reviewers, everyone first reviews the same set of references to align decision criteria (calibration). The remaining references are then divided across teams (typically 2 reviewers per team for independent dual screening). Set the counts below."
+    "message": "When splitting a review across reviewers, everyone first reviews the same set of references to align decision criteria (calibration). The remaining references are then divided across teams (typically 2 reviewers per team for independent dual screening). Set the counts below. To check AI accuracy first, you can designate some teams for validation and have two reviewers screen their references first (see Help for instructions)."
   },
   "assignment_wizardSummary": {
     "message": "Current references: $1",
