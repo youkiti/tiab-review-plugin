@@ -26,6 +26,15 @@ Bugs that affected decisions, numbers, or what is reported in Methods are listed
 - ヘルプの一括実行の対象と全文の候補ルールの説明を直し、レビュー内検証（SWAR）の手順例、感度の信頼区間の例、AI の判定別に絞り込む方法を追加した。README の担当セットの節から手順例にリンクした。AI 判定には影響しない。
   Corrected the help on batch targets and full-text candidate rules. Added a within-review validation (SWAR) example, sample confidence intervals for sensitivity and instructions for filtering by AI decision. Linked the workflow from the README section on assignment sets. AI screening is unaffected.
 
+## v0.62.0（2026-12-31）
+
+### AI 判定に影響する変更 / Changes that affect AI screening
+
+- 全文の AI 判定に、「項目ごとの説明も書かせる」オプションを足した（既定はオフ）。除外理由リストの項目（P・C・C など）ごとに、本文に何が書いてあるかを画面の表示言語で説明し、根拠の引用と結びつける。Blind 中は説明だけを表示し、基準に合うかどうかの評価は AI 判定の開示中だけ表示する。オンの実行ではプロンプトが変わり、版は `fulltext-v2.1.0-findings` と記録される。オフの実行のプロンプト（`fulltext-v2.0.0`）は変えていない。対象は生成型の Gemini だけ。オンの判定の精度は、ベンチマークでは確かめていない。
+  Full-text AI screening gains an option, "Also explain each criterion" (off by default). For each item in the exclusion-reason list (such as population, concept and context), the AI explains what the paper says in your display language and links it to the quoted evidence. While blinded, only the explanation is shown; whether the criterion is met appears only when AI decisions are revealed. Runs with the option on use a different prompt, recorded as `fulltext-v2.1.0-findings`. The prompt for runs with the option off (`fulltext-v2.0.0`) is unchanged. Generative Gemini models only. The accuracy of runs with the option on has not been benchmarked.
+- 全文の AI 判定で、プロンプト欄に組み入れ基準が入っていない（空欄、または初期値のまま）ときは、実行の前に警告するようにした。これまでは警告なしで、基準を知らないまま判定していた。レビュー基準をプロンプト欄へ入れるボタンも足した。採用ラウンドで判定済みの文献があるまま残りだけを実行するときは、採用が新しい実行へ切り替わることを確認するようにした。
+  Full-text AI screening now warns you before running when the prompt contains no eligibility criteria (empty, or still the default text). Until now it ran without warning, and the AI decided without knowing the criteria. A new button puts your review criteria into the prompt. It also asks for confirmation when a run covers only the remaining references, because the adopted round then switches to the new run.
+
 ## v0.61.0（2026-12-27）
 
 ### 画面 / Interface

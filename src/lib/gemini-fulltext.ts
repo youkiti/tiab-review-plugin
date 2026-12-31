@@ -21,6 +21,12 @@ import {
 } from './gemini-api';
 import { DEFAULT_EXCLUDE_REASON_ITEMS } from './exclude-reasons';
 import type { ExcludeReasonItem } from './exclude-reasons';
+import {
+    criterionFindingsPrompt,
+    criterionFindingsSchema,
+    criterionItems,
+    normalizeCriterionFindings,
+} from './fulltext-criterion-findings';
 import { PdfTooLargeError } from './fulltext-ai-failures';
 import { salvageTruncatedFulltextJudge } from './fulltext-judge-salvage';
 
@@ -35,7 +41,7 @@ const MAX_INLINE_PDF_BYTES = 18 * 1024 * 1024;
  * fulltext_exclude_reasons）から動的に作る。人が選ぶ選択肢とAIが返す区分を同じ土俵に
  * 乗せないと、PRISMA内訳や理由の不一致検出が食い違うため。
  */
-function buildFulltextJudgeSchema(reasonItems: readonly ExcludeReasonItem[]) {
+function buildFulltextJudgeSchema(reasonItems: readonly ExcludeReasonItem[], withCriterionFindings: boolean) {
     return {
         type: 'object',
         properties: {
@@ -58,6 +64,8 @@ function buildFulltextJudgeSchema(reasonItems: readonly ExcludeReasonItem[]) {
                 description: '除外時の区分（除外でない場合は省略可）。列挙順が優先順位（先頭ほど上位）。'
                     + '複数当てはまる場合は最も上位（番号の小さい）区分を1つだけ選ぶこと。',
             },
+            // evidence より前に置く（引用の打ち切りからの復元は evidence が最後にある前提のため）
+            ...(withCriterionFindings ? { criterion_findings: criterionFindingsSchema(reasonItems) } : {}),
             evidence: {
                 type: 'array',
                 description: '判定根拠。本文から正確に抜粋し、ページ番号を必ず付ける。',
@@ -82,12 +90,16 @@ function buildFulltextJudgeSchema(reasonItems: readonly ExcludeReasonItem[]) {
                             enum: ['include', 'exclude'],
                             description: '組み入れ寄りの根拠か除外寄りの根拠か',
                         },
+                        ...(withCriterionFindings ? {
+                            criterion: { type: 'string', enum: criterionItems(reasonItems).map(i => i.key) },
+                        } : {}),
                     },
                     required: ['quote', 'page'],
                 },
             },
         },
-        required: ['decision', 'include_probability', 'reason', 'evidence'],
+        required: ['decision', 'include_probability', 'reason',
+            ...(withCriterionFindings ? ['criterion_findings'] : []), 'evidence'],
     };
 }
 
@@ -97,13 +109,16 @@ function buildFulltextJudgeSchema(reasonItems: readonly ExcludeReasonItem[]) {
  *
  * @param reasonItems プロジェクトの除外理由リスト（並び＝優先順位）。人が選ぶ選択肢と
  *   同じものをAIにも提示する。省略時は既定のPICO7区分。
+ * @param withCriterionFindings 項目ごとの説明も書かせるか。false のときの文面は変えないこと
+ *   （版 FULLTEXT_PROMPT_VERSION のハッシュを tests/raise-records.test.ts が固定している）。
  */
 export function buildFulltextPrompt(
     screeningPrompt: string,
     outputLanguage: string = 'ja',
-    reasonItems: readonly ExcludeReasonItem[] = DEFAULT_EXCLUDE_REASON_ITEMS
+    reasonItems: readonly ExcludeReasonItem[] = DEFAULT_EXCLUDE_REASON_ITEMS,
+    withCriterionFindings: boolean = false
 ): string {
-    const lang = outputLanguage === 'ja' ? '日本語' : outputLanguage;
+    const lang = outputLanguage === 'ja' ? '日本語' : outputLanguage === 'en' ? '英語' : outputLanguage;
     // key（保存値）とラベルを併記する。key だけだとカスタム理由（r1 等）の意味が伝わらない。
     const reasonList = reasonItems.map(i => `${i.key}（${i.label}）`).join(' / ');
     return `${screeningPrompt}
@@ -128,7 +143,7 @@ export function buildFulltextPrompt(
 
 注意:
 - quote は必ずPDF本文に実在する正確な文字列にする（ハイライト照合に使う）。
-- 見出し・図表キャプション中の根拠も有効。その場合もページと位置を付ける。`;
+- 見出し・図表キャプション中の根拠も有効。その場合もページと位置を付ける。${withCriterionFindings ? criterionFindingsPrompt(reasonItems, lang) : ''}`;
 }
 
 /**
@@ -143,7 +158,8 @@ export async function judgeFulltext(
     config: GeminiModelConfig = DEFAULT_MODEL_CONFIG,
     outputLanguage: string = 'ja',
     timeoutMs: number = 180000,
-    reasonItems: readonly ExcludeReasonItem[] = DEFAULT_EXCLUDE_REASON_ITEMS
+    reasonItems: readonly ExcludeReasonItem[] = DEFAULT_EXCLUDE_REASON_ITEMS,
+    withCriterionFindings: boolean = false
 ): Promise<{ output: FulltextJudgeOutput; usageMetadata: UsageMetadata; responseMetadata: LlmModelResponseMetadata; evidenceTruncated: boolean }> {
     const bytes = pdfBytes instanceof Uint8Array ? pdfBytes : new Uint8Array(pdfBytes);
     if (bytes.byteLength > MAX_INLINE_PDF_BYTES) {
@@ -155,24 +171,25 @@ export async function judgeFulltext(
 
     const base64 = bytesToBase64(bytes);
     const parts: GeminiPart[] = [
-        { text: buildFulltextPrompt(screeningPrompt, outputLanguage, reasonItems) },
+        { text: buildFulltextPrompt(screeningPrompt, outputLanguage, reasonItems, withCriterionFindings) },
         { inline_data: { mime_type: 'application/pdf', data: base64 } },
     ];
 
+    const normalize = (raw: FulltextJudgeOutput) => normalizeJudgeOutput(raw, withCriterionFindings ? reasonItems : null);
     try {
         const { result, usageMetadata, responseMetadata } = await callGeminiApiWithParts<FulltextJudgeOutput>(
             parts,
-            buildFulltextJudgeSchema(reasonItems),
+            buildFulltextJudgeSchema(reasonItems, withCriterionFindings),
             config,
             timeoutMs
         );
-        return { output: normalizeJudgeOutput(result), usageMetadata, responseMetadata, evidenceTruncated: false };
+        return { output: normalize(result), usageMetadata, responseMetadata, evidenceTruncated: false };
     } catch (err) {
         if (!(err instanceof GeminiApiError) || err.code !== 'recitation_truncated') throw err;
         const recovered = salvageTruncatedFulltextJudge(err.partialText ?? '');
         if (!recovered) throw err;
         return {
-            output: normalizeJudgeOutput(recovered),
+            output: normalize(recovered),
             usageMetadata: err.usageMetadata ?? {
                 promptTokenCount: 0, candidatesTokenCount: 0, thoughtsTokenCount: 0,
                 totalTokenCount: 0, cachedInputTokens: 0,
@@ -183,8 +200,15 @@ export async function judgeFulltext(
     }
 }
 
-/** 出力を軽く正規化する（範囲外確率のクランプ、evidence の page を整数化等） */
-function normalizeJudgeOutput(raw: FulltextJudgeOutput): FulltextJudgeOutput {
+/**
+ * 出力を軽く正規化する（範囲外確率のクランプ、evidence の page を整数化等）。
+ * @param findingItems 項目ごとの説明を頼んだときの理由リスト。頼んでいなければ null
+ */
+function normalizeJudgeOutput(
+    raw: FulltextJudgeOutput,
+    findingItems: readonly ExcludeReasonItem[] | null
+): FulltextJudgeOutput {
+    const criterionKeys = new Set(findingItems ? criterionItems(findingItems).map(i => i.key) : []);
     const prob = typeof raw.include_probability === 'number'
         ? Math.min(1, Math.max(0, raw.include_probability))
         : 0.5;
@@ -193,6 +217,7 @@ function normalizeJudgeOutput(raw: FulltextJudgeOutput): FulltextJudgeOutput {
         page: Math.max(1, Math.round(Number(e.page) || 1)),
         bbox: normalizeBbox(e.bbox),
         polarity: e.polarity === 'exclude' ? 'exclude' as const : (e.polarity === 'include' ? 'include' as const : undefined),
+        ...(e.criterion && criterionKeys.has(e.criterion) ? { criterion: e.criterion } : {}),
     })) : [];
     const decision: FulltextJudgeOutput['decision'] =
         raw.decision === 'include' || raw.decision === 'exclude' || raw.decision === 'maybe'
@@ -203,6 +228,7 @@ function normalizeJudgeOutput(raw: FulltextJudgeOutput): FulltextJudgeOutput {
         include_probability: prob,
         reason: typeof raw.reason === 'string' ? raw.reason : '',
         exclude_reason_category: raw.exclude_reason_category,
+        ...(findingItems ? { criterion_findings: normalizeCriterionFindings(raw.criterion_findings, findingItems) } : {}),
         evidence,
     };
 }
@@ -231,3 +257,5 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 export const FULLTEXT_PROMPT_VERSION = 'fulltext-v2.0.0';
+/** 項目ごとの説明を付けた実行の版。 */
+export const FULLTEXT_FINDINGS_PROMPT_VERSION = 'fulltext-v2.1.0-findings';

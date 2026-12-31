@@ -26,6 +26,21 @@ export const DEFAULT_SCREENING_PROMPT = `あなたはシステマティックレ
    - 判断根拠となるテキストを正確に抜粋
    - 開始位置と終了位置は0始まりで指定`;
 
+/** 組み入れ基準の入っていないプロンプト（空欄、または初期値のまま）か。 */
+export function lacksScreeningCriteria(prompt: string): boolean {
+    const text = prompt.trim();
+    return !text || text === DEFAULT_SCREENING_PROMPT.trim();
+}
+
+/** 人が使うレビュー基準（自由記述）を、全文 AI 判定のプロンプトにする。 */
+export function buildPromptFromReviewCriteria(criteriaText: string): string {
+    return `以下の組み入れ基準・除外基準に照らして、文献を評価してください。
+
+## 組み入れ基準・除外基準
+
+${criteriaText.trim()}`;
+}
+
 /**
  * LlmCriteriaからスクリーニングプロンプトを生成
  */

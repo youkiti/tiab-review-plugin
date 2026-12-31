@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { AVAILABLE_MODELS, getModelConfig, buildGeminiScreeningPrompt } from '../src/lib/gemini-api';
 import { MODEL_GENERATION_SETTINGS, getModelGenerationSettings, sentGenerationSettings } from '../src/lib/model-generation-settings';
 import { buildTiabPromptTemplate, recordPromptTemplate } from '../src/lib/llm-prompt-record';
-import { buildFulltextPrompt, FULLTEXT_PROMPT_VERSION } from '../src/lib/gemini-fulltext';
+import { buildFulltextPrompt, FULLTEXT_FINDINGS_PROMPT_VERSION, FULLTEXT_PROMPT_VERSION } from '../src/lib/gemini-fulltext';
 import { DEFAULT_SCREENING_PROMPT, PROMPT_VERSION } from '../src/lib/prompt-templates';
 import { buildGeminiDecisionFulltextPromptRecord, GEMINI_DECISION_FULLTEXT_PROMPT_VERSION } from '../src/lib/gemini-decision-fulltext';
 import { buildTypeSafeFulltextPromptRecord, TYPESAFE_FULLTEXT_PROMPT_VERSION } from '../src/lib/typesafe-fulltext';
@@ -154,13 +154,14 @@ test('既定の送信全文と版のハッシュを固定する', async () => {
         typesafe: buildTiabPromptTemplate('jev-1.14.0', DEFAULT_SCREENING_PROMPT, 'ja'),
         geminiDecision: buildTiabPromptTemplate('gemini-decision-1', DEFAULT_SCREENING_PROMPT, 'ja'),
         fulltext: buildFulltextPrompt(DEFAULT_SCREENING_PROMPT),
+        fulltextFindings: buildFulltextPrompt(DEFAULT_SCREENING_PROMPT, 'ja', DEFAULT_EXCLUDE_REASON_ITEMS, true),
         // 後から足したフルテキストの経路も、送る雛形の文面を変えたら版の定数を上げる
         fulltextGeminiDecision: buildGeminiDecisionFulltextPromptRecord(DEFAULT_SCREENING_PROMPT, DEFAULT_EXCLUDE_REASON_ITEMS),
         fulltextTypesafe: buildTypeSafeFulltextPromptRecord(DEFAULT_SCREENING_PROMPT, DEFAULT_EXCLUDE_REASON_ITEMS),
     };
     const expected: Record<string, string> = {
         gemini: '251df3814404', openrouter: 'f040bcc36b02', structured: 'bff263217364',
-        typesafe: '3945a6413efc', geminiDecision: 'a5ac2d0da4ca', fulltext: '0fc39788a3e1',
+        typesafe: '3945a6413efc', geminiDecision: 'a5ac2d0da4ca', fulltext: '0fc39788a3e1', fulltextFindings: '908e8c709a7e',
         fulltextGeminiDecision: '5c9ce2b8f8d8', fulltextTypesafe: '2d87210d3d12',
     };
     const actual: Record<string, string> = {};
@@ -170,6 +171,7 @@ test('既定の送信全文と版のハッシュを固定する', async () => {
     assert.deepEqual(actual, expected, 'プロンプトの文面を変えたら版の定数を上げ、この期待値を更新すること');
     assert.equal(PROMPT_VERSION, 'v1.0.0');
     assert.equal(FULLTEXT_PROMPT_VERSION, 'fulltext-v2.0.0');
+    assert.equal(FULLTEXT_FINDINGS_PROMPT_VERSION, 'fulltext-v2.1.0-findings');
     assert.equal(GEMINI_DECISION_FULLTEXT_PROMPT_VERSION, 'fulltext-gemini-decision-v1.0.0');
     assert.equal(TYPESAFE_FULLTEXT_PROMPT_VERSION, 'fulltext-typesafe-v1.0.0');
     assert.equal(templates.gemini, buildGeminiScreeningPrompt('{{TITLE}}', '{{ABSTRACT}}', DEFAULT_SCREENING_PROMPT, 'ja'));

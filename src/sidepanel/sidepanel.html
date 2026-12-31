@@ -14,7 +14,7 @@
         <header class="header">
             <div id="header-title" class="header-title" style="cursor: pointer;" data-i18n-title="nav_backToProject">
                 <h1>TiAb Review</h1>
-                <span class="build-version">Build: 2026-12-27</span>
+                <span class="build-version">Build: 2026-12-31</span>
             </div>
             <div class="header-tabs hidden">
                 <button id="tab-screening" class="tab-btn active" data-tour="tab-screening" data-i18n-title="nav_tabManualTitle" data-i18n="nav_tabManual"></button>
@@ -1043,6 +1043,16 @@
                 <div class="fulltext-ai-prompt-row">
                     <label class="fulltext-ai-label" data-i18n="fulltext_aiPrompt"></label>
                     <textarea id="fulltext-ai-prompt" class="fulltext-ai-prompt" rows="6"></textarea>
+                    <button type="button" id="fulltext-ai-use-criteria-btn" class="btn btn-small btn-secondary hidden" data-i18n="ftPage_aiUseCriteria"></button>
+                </div>
+                <!-- 項目ごとの説明（生成型の Gemini だけ。ほかのモデルは文章を返さない） -->
+                <div id="fulltext-ai-findings-row" class="fulltext-ai-row">
+                    <label class="fulltext-ai-scope-option">
+                        <input type="checkbox" id="fulltext-ai-findings">
+                        <span data-i18n="ftPage_aiFindingsOption"></span>
+                    </label>
+                    <div id="fulltext-ai-findings-items" class="fulltext-ai-findings-items"></div>
+                    <div class="fulltext-ai-scope-note" data-i18n="ftPage_aiFindingsNote"></div>
                 </div>
                 <div id="fulltext-ai-target" class="fulltext-ai-target"></div>
                 <div class="fulltext-ai-actions">
