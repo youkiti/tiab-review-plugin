@@ -447,15 +447,20 @@ export async function appendDecisions(spreadsheetId: string, decisions: Decision
     invalidateDecisionRowCache();
 }
 
-/**
- * 特定のreviewer_idの既存Decisionsを取得
- */
+/** プレビューと閾値の確定で同じ TiAb 判定を選ぶ。シート上の空白は照合時だけ除く。 */
+export function matchesTiabReviewer(decision: Decision, reviewerIds: ReadonlySet<string>): boolean {
+    return (decision.screening_phase ?? 'tiab') === 'tiab'
+        && reviewerIds.has((decision.reviewer_id || '').trim());
+}
+
+/** 指定した reviewer_id の TiAb 判定をシートの行番号付きで取得する。 */
 export async function getDecisionsByReviewerId(
     spreadsheetId: string,
     reviewerId: string
 ): Promise<{ decision: Decision; rowIndex: number }[]> {
     const allDecisions = await getDecisions(spreadsheetId);
-    return allDecisions.filter(({ decision }) => decision.reviewer_id === reviewerId);
+    const reviewerIds = new Set([reviewerId]);
+    return allDecisions.filter(({ decision }) => matchesTiabReviewer(decision, reviewerIds));
 }
 
 /**

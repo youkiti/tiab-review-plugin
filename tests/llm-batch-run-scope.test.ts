@@ -2,6 +2,8 @@ import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Decision, ReferenceWithStatus } from '../src/lib/types';
 import { mergeRunDecisions } from '../src/lib/llm-batch-target';
+import { getDecisionsByReviewerId } from '../src/lib/sheets/decisions';
+import { getDecisionsForBatches } from '../src/lib/sheets/llm-history';
 import { judgeValidation } from '../src/lib/llm-validation';
 import { AVAILABLE_MODELS } from '../src/lib/gemini-api';
 import { initializeStore } from '../src/sidepanel/store';
@@ -36,6 +38,28 @@ test('同じバッチ・文献は保存分の最後を採り、別バッチの�
     const other = ai(first, 'c', 0.2);
     assert.deepEqual(mergeRunDecisions([fallback, other], [saved]), [other, saved]);
     assert.deepEqual(mergeRunDecisions([other], [fallback, saved]), [other, saved]);
+});
+
+test('プレビューと閾値の確定は空行と全文判定を除き、前後に空白がある TiAb 判定も拾う', async context => {
+    const padded = `  ${first}  `;
+    context.mock.method(require('../src/lib/sheets/transport'), 'getSheetValues', async () => [
+        ['ref_id', 'reviewer_id', 'screening_phase'],
+        ['a', first],
+        [],
+        ['b', padded, 'tiab'],
+        ['c', first, 'fulltext'],
+        ['d', second, 'tiab'],
+    ]);
+
+    const expected = [
+        { ref_id: 'a', reviewer_id: first, screening_phase: undefined },
+        { ref_id: 'b', reviewer_id: padded, screening_phase: 'tiab' },
+    ];
+    assert.deepEqual(await getDecisionsForBatches('sheet', new Set([first])), expected);
+    assert.deepEqual(await getDecisionsByReviewerId('sheet', first), [
+        { decision: expected[0], rowIndex: 2 },
+        { decision: expected[1], rowIndex: 4 },
+    ]);
 });
 
 function element() {

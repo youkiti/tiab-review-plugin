@@ -11,7 +11,7 @@ import { pickRunByConfigHash, pickLegacyRunByConfigHash } from '../llm-batch-tar
 import { parseLlmTargetMode } from '../llm-target-selection';
 import { getSheetValues, appendRows, updateRange, addSheet, batchUpdateRanges, isSheetMissingError } from './transport';
 import { LLM_EXECUTIONS_SHEET, LLM_RUNS_SHEET, LLM_EXECUTIONS_HEADERS, LLM_RUNS_HEADERS, columnNumberToLetter } from './schema';
-import { getDecisions } from './decisions';
+import { getDecisions, matchesTiabReviewer } from './decisions';
 
 // ========== LLM関連の関数 ==========
 
@@ -846,7 +846,7 @@ export async function getBatchIdsForRun(
 }
 
 /**
- * 指定した Batch ID 群の判定を Sheets から取得する。
+ * 指定した Batch ID 群の TiAb 判定を Sheets から取得する。
  *
  * バッチ実行直前の対象確定に使う。state.references[].llmBatchIds は画面ロード時の
  * スナップショットなので、他レビュアーが直前に判定した分を取りこぼす。同一 Run に
@@ -861,7 +861,7 @@ export async function getDecisionsForBatches(
     if (batchIds.size === 0) return [];
 
     const rows = await getDecisions(spreadsheetId);
-    return rows.map(({ decision }) => decision).filter(d => batchIds.has(d.reviewer_id.trim()));
+    return rows.map(({ decision }) => decision).filter(d => matchesTiabReviewer(d, batchIds));
 }
 
 /**

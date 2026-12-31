@@ -1817,20 +1817,20 @@
                         <span class="en">Have two reviewers independently screen groups 1–3.</span>
                     </li>
                     <li>
-                        <span class="ja">キーを開封する前に、AI の対象を「全件」、実行上限を「すべて」にして1回で実行します。失敗した文献があれば「🔄 失敗したN件をリトライ」を押します。閾値はまだ確定しません。確定するまで、AI の判定は手動タブに出ません。</span>
-                        <span class="en">Before opening the key, set the AI target to "All (N items)" and "Run limit" to "All". Run a single batch. If any references fail, click "🔄 Retry N failed items". Leave the threshold unconfirmed for now. AI decisions remain hidden in the Manual tab until you confirm it.</span>
+                        <span class="ja">管理者でない人は自分の担当分にしか AI を実行できないため、この一括実行は管理者が行います。キーを開封する前に、AI の対象を「全件」、実行上限を「すべて」にして1回で実行します。失敗した文献があれば「🔄 失敗したN件をリトライ」を押します。閾値はまだ確定しません。確定するまで、AI の判定は手動タブに出ません。</span>
+                        <span class="en">The administrator runs this batch because other reviewers can run AI only on their assigned references. Before opening the key, set the AI target to "All (N items)" and "Run limit" to "All". Run a single batch. If any references fail, click "🔄 Retry N failed items". Leave the threshold unconfirmed for now. AI decisions remain hidden in the Manual tab until you confirm it.</span>
                     </li>
                     <li>
                         <span class="ja">グループ1〜3の判定が終わったら、管理者がキーを開封し、人どうしの不一致と保留を話し合って解消します。解消していない文献は比較から外れます。</span>
                         <span class="en">Once groups 1–3 are complete, the administrator opens the key. Reviewers discuss and resolve disagreements and Maybe decisions. Unresolved references are excluded from the comparison.</span>
                     </li>
                     <li>
-                        <span class="ja">AI タブの「実行履歴」で「閾値を設定」を押し、「人の判定との比較」カードで見落とし率と人の組み入れ件数を確かめます。残りのグループを人が読み始める前に行います。読み始めると、その文献も比較に入ります。</span>
-                        <span class="en">In the AI tab, click "Set threshold" under "Execution History". Check the miss rate and the number of references included by reviewers on the "Comparison with reviewers" card. Do this before reviewers start the remaining groups, as those references will also enter the comparison once screened.</span>
+                        <span class="ja">AI タブの「実行履歴」で「閾値を設定」を押します。合否を見る前に、スライダーを事前に決めた閾値に合わせます。それから「人の判定との比較」カードで見落とし率と人の組み入れ件数を確かめます。残りのグループを人が読み始める前に行います。読み始めると、その文献も比較に入ります。</span>
+                        <span class="en">In the AI tab, click "Set threshold" under "Execution History". Before checking whether the AI passed, set the slider to the prespecified threshold. Check the miss rate and the number of references included by reviewers on the "Comparison with reviewers" card. Do this before reviewers start the remaining groups, as those references will also enter the comparison once screened.</span>
                     </li>
                     <li>
-                        <span class="ja">合格なら、決めておいた閾値で確定します。結果・基準・時刻が記録されます。不合格なら、確定せずに人の判定を続けます。</span>
-                        <span class="en">If the AI meets the criterion, confirm the prespecified threshold. The app records the results, criterion and time. If it fails, continue human screening without confirming.</span>
+                        <span class="ja">合格なら、スライダーを動かさずにそのまま閾値を確定します。結果・基準・時刻が記録されます。不合格なら、確定せずに人の判定を続けます。</span>
+                        <span class="en">If the AI meets the criterion, confirm the threshold without moving the slider. The app records the results, criterion and time. If it fails, continue human screening without confirming.</span>
                     </li>
                     <li>
                         <span class="ja">残りのグループを、<a href="#ai-decision-filter">AI の判定別に絞り込んで</a>読みます。</span>
