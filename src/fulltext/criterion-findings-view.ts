@@ -34,10 +34,12 @@ export function renderCriterionGroups(
     list: HTMLElement,
     findings: readonly FulltextCriterionFinding[],
     items: readonly HighlightListItem[],
-    createCard: (item: HighlightListItem) => HTMLElement
+    createCard: (item: HighlightListItem) => HTMLElement,
+    prereadOnly = false
 ): void {
-    // 評価は組み入れ・除外の結論を推測させる。色分けを Blind 中も見せる設定（full）でも、開示中だけ DOM に入れる
-    const showAssessment = session.aiReveal;
+    // 評価は組み入れ・除外の結論を推測させる。色分けを Blind 中も見せる設定（full）でも、開示中だけ DOM に入れる。
+    // 下読みだけの結果は評価をしていないので、開示中でも出さない
+    const showAssessment = session.aiReveal && !prereadOnly;
     appendDiv(list, 'ft-annotation-notice', t('ftPage_findingsCaution'));
     const { groups, rest } = groupByCriterion(findings, items);
     for (const { finding, items: own } of groups) {

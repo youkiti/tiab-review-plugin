@@ -11,7 +11,7 @@ import { perfSpanSync } from '../lib/perf';
 import { session, effectiveEvidenceLevel, HighlightListItem } from './session';
 import { appendTextWithBreaks } from './page-helpers';
 import { renderCriterionGroups, criterionName } from './criterion-findings-view';
-import { groupByCriterion } from '../lib/fulltext-criterion-findings';
+import { groupByCriterion, isPrereadOnly } from '../lib/fulltext-criterion-findings';
 
 // ---------------------------------------------------------------------------
 // ハイライト表示トグル（スクリーニング用ハイライトのON/OFF、デフォルトON）
@@ -149,18 +149,22 @@ export function renderAiCardsFallback(): void {
         return;
     }
 
-    const note = findAiFulltextNote(session.currentRef.ref_id);
+    const ai = findAiFulltext(session.currentRef.ref_id);
+    const note = ai?.note;
+    // 下読みだけの結果は組入/除外を判定していないので、開示中も中立の表示にする
+    const prereadOnly = !!ai && isPrereadOnly(ai.decision);
+    const showPolarity = level === 'full' && !prereadOnly;
     if (!note || !Array.isArray(note.evidence) || note.evidence.length === 0) {
         renderAnnotationsList([], false, {
             emptyMessage: evidenceEmptyMessage(), evidenceTruncated: note?.evidence_truncated ?? false,
-            findings: note?.criterion_findings,
+            findings: note?.criterion_findings, prereadOnly,
         });
         return;
     }
 
     const items: HighlightListItem[] = note.evidence.map((ev, idx) => ({
         id: `ai-ev-${idx}`,
-        category: (level !== 'full' ? 'ai_evidence'
+        category: (!showPolarity ? 'ai_evidence'
             : ev.polarity === 'exclude' ? 'exclude_evidence' : 'include_evidence') as HighlightCategory,
         quote: ev.quote,
         page: ev.page,
@@ -174,6 +178,7 @@ export function renderAiCardsFallback(): void {
         notice: t('ftPage_evidenceFallbackNotice'),
         evidenceTruncated: note?.evidence_truncated ?? false,
         findings: note.criterion_findings,
+        prereadOnly,
     });
 }
 
@@ -197,14 +202,18 @@ function applyHighlightsForCurrentRefImpl(): void {
         return;
     }
 
-    const note = findAiFulltextNote(session.currentRef.ref_id);
+    const ai = findAiFulltext(session.currentRef.ref_id);
+    const note = ai?.note;
+    // 下読みだけの結果は組入/除外を判定していないので、開示中も中立の表示にする
+    const prereadOnly = !!ai && isPrereadOnly(ai.decision);
+    const showPolarity = level === 'full' && !prereadOnly;
     const items: HighlightListItem[] = [];
 
     if (note && Array.isArray(note.evidence)) {
         note.evidence.forEach((ev, idx) => {
             // neutral では DOM 属性からも polarity が読めないよう中立カテゴリに落とす
             const category: HighlightCategory =
-                level !== 'full' ? 'ai_evidence'
+                !showPolarity ? 'ai_evidence'
                     : ev.polarity === 'exclude' ? 'exclude_evidence' : 'include_evidence';
             const id = `ai-ev-${idx}`;
             const result = session.pdfRenderer!.highlight({
@@ -231,6 +240,7 @@ function applyHighlightsForCurrentRefImpl(): void {
         emptyMessage: evidenceEmptyMessage(),
         evidenceTruncated: note?.evidence_truncated ?? false,
         findings: note?.criterion_findings,
+        prereadOnly,
     });
     session.pdfRenderer.setHighlightsVisible(session.highlightEnabled);
 }
@@ -260,11 +270,6 @@ export function findAiFulltext(refId: string): { decision: Decision; note: Fullt
         } catch { /* 次の候補へ */ }
     }
     return null;
-}
-
-/** 現在の文献に対する最新のAIフルテキスト判定 note を返す（無ければ null） */
-function findAiFulltextNote(refId: string): FulltextLlmDecisionNote | null {
-    return findAiFulltext(refId)?.note ?? null;
 }
 
 /**
@@ -322,6 +327,8 @@ interface AnnotationListOptions {
      * 項目ごとの説明。表示レベル none の経路からは渡さないこと（AI判定が存在すること自体が漏れるため）。
      */
     findings?: FulltextCriterionFinding[];
+    /** 組み入れ・除外を判定していない、下読みだけの結果か */
+    prereadOnly?: boolean;
     /** カードクリックでのスクロールを有効にするか（PDF.js 描画時のみ true）。既定 true */
     clickable?: boolean;
     /** 一覧先頭に出す注意書き（フォールバック表示モードの説明など） */
@@ -435,7 +442,7 @@ function renderAnnotationsList(
     };
 
     if (opts.findings?.length) {
-        renderCriterionGroups(list, opts.findings, items, createCard);
+        renderCriterionGroups(list, opts.findings, items, createCard, opts.prereadOnly);
     } else {
         list.append(...items.map(createCard));
     }

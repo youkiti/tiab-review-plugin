@@ -14,6 +14,7 @@ import { selectOtherFulltextDecisions, otherReviewerLabel } from '../lib/fulltex
 import { isImeComposing } from '../lib/ime-composition';
 import type { Decision } from '../lib/types';
 import { session, effectiveEvidenceLevel } from './session';
+import { isPrereadOnly } from '../lib/fulltext-criterion-findings';
 import { refreshEvidenceDisplay, findAiFulltext, countActiveRoundAiVotesForRef } from './evidence-controller';
 import { showFeedback } from './page-helpers';
 import { emitGuideEvent } from './guide';
@@ -146,6 +147,7 @@ function renderAiSummary(): void {
         else panel.prepend(banner);
     }
 
+    const prereadOnly = isPrereadOnly(decision);
     const decLabel = aiDecisionLabel(decision.decision);
     const pct = Math.round((note.include_probability ?? 0) * 100);
     const reasonCat = note.exclude_reason_category
@@ -155,7 +157,9 @@ function renderAiSummary(): void {
     banner.innerHTML = '';
     const head = document.createElement('div');
     head.className = 'ft-ai-summary-head';
-    head.textContent = t('ftPage_aiSummaryHead', [decLabel, reasonCat, String(pct)]);
+    head.textContent = prereadOnly
+        ? t('ftPage_aiSummaryPreread')
+        : t('ftPage_aiSummaryHead', [decLabel, reasonCat, String(pct)]);
     // 数字＋小バーの併記で、maybe（50%前後）と高確信判定を一目で区別できるようにする
     const bar = document.createElement('span');
     bar.className = 'ft-ai-prob-bar';
@@ -164,7 +168,7 @@ function renderAiSummary(): void {
     fill.className = 'ft-ai-prob-fill';
     fill.style.width = `${pct}%`;
     bar.appendChild(fill);
-    head.appendChild(bar);
+    if (!prereadOnly) head.appendChild(bar);
     banner.appendChild(head);
 
     if (note.reason) {

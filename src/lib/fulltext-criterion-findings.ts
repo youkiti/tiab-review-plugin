@@ -10,6 +10,15 @@ import type { CriterionStatus, FulltextCriterionFinding } from './types';
 
 const STATUSES: readonly CriterionStatus[] = ['met', 'not_met', 'unclear'];
 
+/**
+ * 組み入れ・除外を判定していない、下読みだけの結果か。
+ * decision が pending の AI 行は説明と引用だけを持つので、組入確率・評価・組入/除外の色分けを出さない
+ * （出すと「未判定・組入確率 0%」となり、除外寄りの判定に見える）。
+ */
+export function isPrereadOnly(decision: { decision: string }): boolean {
+    return decision.decision === 'pending';
+}
+
 /** 説明の対象にする項目。末尾（どれにも当たらないときの受け皿）と「重複」は基準ではないので除く。 */
 export function criterionItems(items: readonly ExcludeReasonItem[]): ExcludeReasonItem[] {
     return items.slice(0, -1).filter(item => item.key !== 'duplicate');
