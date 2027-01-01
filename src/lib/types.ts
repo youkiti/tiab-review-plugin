@@ -338,29 +338,15 @@ export interface FulltextEvidence {
     polarity?: 'include' | 'exclude';
     /** どの項目の根拠か（除外理由リストのキー）。項目ごとの説明を付けた実行だけが持つ。 */
     criterion?: string;
-    /** どの要素の根拠か（CriterionElement の id） */
-    element?: string;
 }
 
 export type CriterionStatus = 'met' | 'not_met' | 'unclear';
-
-/** quoted: 引用あり / missing: AI が直接の記述を見つけられなかった / unverified: 引用を本文と照合できない */
-export interface CriterionElement {
-    id: string;
-    name: string;
-    state: 'quoted' | 'missing' | 'unverified';
-    note?: string;
-}
 
 /** 全文 AI 判定の項目ごとの説明。status と assessment は結論が推測できるので、AI 判定の開示中だけ表示する。 */
 export interface FulltextCriterionFinding {
     criterion: string;
     /** 実行時の項目名（リストを変えた後も、当時の見出しで出す） */
     label?: string;
-    /** 基準が求める要素ごとの根拠の有無。要素の一覧を渡した実行だけが持つ。 */
-    elements?: CriterionElement[];
-    /** この項目に結びつく引用が 1 件も無い */
-    no_quote?: boolean;
     finding: string;
     status: CriterionStatus;
     assessment: string;
