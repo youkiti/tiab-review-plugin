@@ -227,12 +227,14 @@ function normalizeJudgeOutput(
         raw.decision === 'include' || raw.decision === 'exclude' || raw.decision === 'maybe'
             ? raw.decision
             : (prob >= 0.5 ? 'include' : 'exclude');
+    const findings = findingItems ? normalizeCriterionFindings(raw.criterion_findings, findingItems, quoted) : null;
     return {
-        decision,
+        // 根拠の無い要素が残るのに組み入れと言い切らせない
+        decision: decision === 'include' && findings?.some(f => f.missing) ? 'maybe' : decision,
         include_probability: prob,
         reason: typeof raw.reason === 'string' ? raw.reason : '',
         exclude_reason_category: raw.exclude_reason_category,
-        ...(findingItems ? { criterion_findings: normalizeCriterionFindings(raw.criterion_findings, findingItems, quoted) } : {}),
+        ...(findings ? { criterion_findings: findings } : {}),
         evidence,
     };
 }

@@ -26,7 +26,7 @@ test('説明を頼まないときの文面は変えず、頼むと末尾に足�
 });
 
 test('出力は項目の並びにそろえ、未知の項目・重複・空の説明を捨てる', () => {
-    const f = (criterion: unknown, finding: unknown, status: unknown = 'met') => ({ criterion, finding, status, assessment: ' 理由 ' });
+    const f = (criterion: unknown, finding: unknown, status: unknown = 'met') => ({ criterion, finding, status, requirements: [{ requirement: 'a', found: true }], assessment: ' 理由 ' });
     assert.deepEqual(normalizeCriterionFindings([
         f('context', ' 家庭医療 ', 'bad'), f('population', '患者20人'), f('population', '二つめ'),
         f('unknown', 'x'), f('concept', '  '), f('other', 'x'), null,
@@ -42,7 +42,7 @@ test('根拠の無い要素が残る項目と、引用の無い項目は、met �
     const raw = [
         f('population', [{ requirement: '成人', found: true }]),
         f('concept', [{ requirement: '語りを聴く', found: true }, { requirement: ' 語りの再構築 ', found: false }, { requirement: '共有' }, { found: false }]),
-        f('context', []),
+        f('context', [{ requirement: '一次診療', found: true }]),
         f('source_type', [{ requirement: '原著', found: false }], 'not_met'),
     ];
     const view = (quoted: Set<string> | null) => normalizeCriterionFindings(raw, pcc, quoted)
@@ -53,6 +53,8 @@ test('根拠の無い要素が残る項目と、引用の無い項目は、met �
         ['context', 'unclear', undefined, true],
         ['source_type', 'not_met', ['原著'], true],
     ]);
+    assert.equal(normalizeCriterionFindings([f('context', undefined)], pcc)[0].status, 'unclear');
+    assert.equal(normalizeCriterionFindings([f('context', [])], pcc)[0].status, 'unclear');
     // 引用が打ち切られたときは、引用の有無では下げない
     assert.deepEqual(view(null)[2], ['context', 'met', undefined, undefined]);
 });
@@ -72,7 +74,7 @@ test('judgeFulltext は頼んだときだけスキーマに項目を足し、根
     const bodies: string[] = [];
     const output = {
         decision: 'include', include_probability: 0.9, reason: '理由',
-        criterion_findings: [{ criterion: 'concept', finding: '語りを扱う', status: 'met', assessment: '合う' }],
+        criterion_findings: [{ criterion: 'concept', requirements: [{ requirement: '語りの再構築', found: false }], finding: '語りを扱う', status: 'met', assessment: '合う' }],
         evidence: [{ quote: 'a', page: 2, criterion: 'concept' }, { quote: 'b', page: 3, criterion: 'other' }],
     };
     globalThis.fetch = async (_url, init) => {
@@ -88,6 +90,7 @@ test('judgeFulltext は頼んだときだけスキーマに項目を足し、根
         assert.doesNotMatch(bodies[0], /criterion_findings/);
         const on = (await run(true)).output;
         assert.equal(on.criterion_findings?.[0].finding, '語りを扱う');
+        assert.deepEqual([off.decision, on.decision], ['include', 'maybe']);
         assert.deepEqual(on.evidence.map(e => e.criterion), ['concept', undefined]);
         assert.match(bodies[1], /criterion_findings/);
         // 引用の打ち切りからの復元は evidence が最後にある前提

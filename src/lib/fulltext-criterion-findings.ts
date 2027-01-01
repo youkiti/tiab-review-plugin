@@ -88,7 +88,7 @@ export function criterionFindingsPrompt(items: readonly ExcludeReasonItem[], lan
 
 /**
  * モデルの出力を整える。リストに無い項目・重複・空の説明は捨て、項目の並びにそろえる。
- * 根拠の無い要素が残る項目と、引用が 1 件も無い項目は、モデルが met と答えても unclear に下げる。
+ * 根拠の無い要素が残る項目、要素が返っていない項目、引用が 1 件も無い項目は、モデルが met と答えても unclear に下げる。
  * @param quoted 引用が結びついた項目のキー。引用の打ち切りなどで分からないときは null
  */
 export function normalizeCriterionFindings(
@@ -104,6 +104,7 @@ export function normalizeCriterionFindings(
         const finding = typeof v.finding === 'string' ? v.finding.trim() : '';
         if (typeof v.criterion !== 'string' || !finding || byKey.has(v.criterion)) continue;
         const missing = missingRequirements(v.requirements);
+        const supported = Array.isArray(v.requirements) && v.requirements.length > 0 && missing.length === 0;
         const noQuote = quoted !== null && !quoted.has(v.criterion);
         const status = STATUSES.find(s => s === v.status) ?? 'unclear';
         byKey.set(v.criterion, {
@@ -111,7 +112,7 @@ export function normalizeCriterionFindings(
             ...(missing.length > 0 ? { missing } : {}),
             ...(noQuote ? { no_quote: true } : {}),
             finding,
-            status: status === 'met' && (missing.length > 0 || noQuote) ? 'unclear' : status,
+            status: status === 'met' && (!supported || noQuote) ? 'unclear' : status,
             assessment: typeof v.assessment === 'string' ? v.assessment.trim() : '',
         });
     }
