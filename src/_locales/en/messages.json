@@ -4951,6 +4951,12 @@
   "ftPage_findingNotMet": {
     "message": "Not met"
   },
+  "ftPage_findingMissing": {
+    "message": "No statement found in the paper: $1"
+  },
+  "ftPage_findingNoQuote": {
+    "message": "No supporting quote for this criterion"
+  },
   "ftPage_findingUnclear": {
     "message": "Unclear"
   },

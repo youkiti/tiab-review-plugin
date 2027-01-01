@@ -37,6 +37,19 @@ export function criterionFindingsSchema(items: readonly ExcludeReasonItem[]) {
             type: 'object',
             properties: {
                 criterion: { type: 'string', enum: criterionItems(items).map(i => i.key) },
+                requirements: {
+                    type: 'array',
+                    description: '基準がこの項目に求める要素を1つずつ。全要素を返す。',
+                    items: {
+                        type: 'object',
+                        properties: {
+                            requirement: { type: 'string', description: '基準が求める要素（短い語句）' },
+                            location: { type: 'string', description: '直接の記述があるページと節。無ければ空文字。' },
+                            found: { type: 'boolean', description: '直接の記述が本文にあれば true。推測しかできなければ false。' },
+                        },
+                        required: ['requirement', 'location', 'found'],
+                    },
+                },
                 finding: {
                     type: 'string',
                     description: '本文の記述の要約だけ。基準に合うかどうかは書かない。',
@@ -44,7 +57,7 @@ export function criterionFindingsSchema(items: readonly ExcludeReasonItem[]) {
                 status: { type: 'string', enum: [...STATUSES] },
                 assessment: { type: 'string', description: '基準に照らした評価とその理由。' },
             },
-            required: ['criterion', 'finding', 'status', 'assessment'],
+            required: ['criterion', 'requirements', 'finding', 'status', 'assessment'],
         },
     };
 }
@@ -60,18 +73,28 @@ export function criterionFindingsPrompt(items: readonly ExcludeReasonItem[], lan
 人のレビュアーが、自分で判定する前の下読みに使います。
 
 - **criterion**: 項目の英数字キー（括弧の前）
+- **requirements**: 上記の組み入れ基準がその項目に求める要素を、1つずつに分けてすべて挙げる（例: 「Xを引き出し、共有し、作り直す介入」なら3つ）。どれか1つを満たせばよいものは、まとめて1つにする。基準に指定が無ければ空の配列にする。
+  - **found**: その要素を直接述べた記述が本文にあるときだけ true。似た話題、一般論、著者の所属、介入の名前からの推測しかできないときは false にする。迷ったら false にする。
+  - **location**: その記述があるページと節。false のときは空文字にする。
 - **finding**: 上記の組み入れ基準のうち、その項目に関係する記述が本文のどこにあり、何と書いてあるかを、${languageName}で1〜3文にまとめる。
   - 本文に書いてあることだけを書く。「基準に合う」「合わない」「組み入れ」「除外」など、判定や評価が分かる言葉は使わない。
-  - 関係する記述が見つからないときは、そのことと、確かめた節を書く。
-- **status**: 基準を満たすなら met、満たさないなら not_met、本文から決められない、または基準に指定が無いなら unclear
-- **assessment**: status の理由を${languageName}で1〜2文。基準のどの点に、本文のどの記述がどう当てはまるか（外れるか）を書く。
+  - 基準の文や用語を、論文の記述であるかのように書かない。論文に書かれていない年齢、場所、査読の有無なども補わない。
+  - found が false の要素は、「〜についての記述は見つからない」と、要素の名前を挙げて言い切る。「示唆される」「含まれると考えられる」などとぼかさない。
+- **status**: すべての要素の found が true で、基準を満たすなら met。基準に反する記述が本文にあるなら not_met。found が false の要素が残る、または基準に指定が無いなら unclear
+- **assessment**: status の理由を${languageName}で1〜2文。基準のどの点に、本文のどの記述がどう当てはまるか（外れるか）を書く。根拠の無い要素があれば、どの要素に根拠が無いかを最初に書く。
+- **decision** と **reason** も、この結果に合わせる。found が false の要素が残る項目があれば、include にせず maybe か exclude にし、reason にどの要素の根拠が無いかを書く。
 - **evidence** の各抜粋には **criterion** を付け、どの項目の根拠かを同じキーで示す。関係する記述がある項目には、抜粋を少なくとも1件付ける（抜粋は全体で最大10件）。`;
 }
 
-/** モデルの出力を整える。リストに無い項目・重複・空の説明は捨て、項目の並びにそろえる。 */
+/**
+ * モデルの出力を整える。リストに無い項目・重複・空の説明は捨て、項目の並びにそろえる。
+ * 根拠の無い要素が残る項目と、引用が 1 件も無い項目は、モデルが met と答えても unclear に下げる。
+ * @param quoted 引用が結びついた項目のキー。引用の打ち切りなどで分からないときは null
+ */
 export function normalizeCriterionFindings(
     raw: unknown,
-    items: readonly ExcludeReasonItem[]
+    items: readonly ExcludeReasonItem[],
+    quoted: ReadonlySet<string> | null = null
 ): FulltextCriterionFinding[] {
     if (!Array.isArray(raw)) return [];
     const byKey = new Map<string, FulltextCriterionFinding>();
@@ -80,14 +103,29 @@ export function normalizeCriterionFindings(
         const v = value as Record<string, unknown>;
         const finding = typeof v.finding === 'string' ? v.finding.trim() : '';
         if (typeof v.criterion !== 'string' || !finding || byKey.has(v.criterion)) continue;
+        const missing = missingRequirements(v.requirements);
+        const noQuote = quoted !== null && !quoted.has(v.criterion);
+        const status = STATUSES.find(s => s === v.status) ?? 'unclear';
         byKey.set(v.criterion, {
             criterion: v.criterion,
+            ...(missing.length > 0 ? { missing } : {}),
+            ...(noQuote ? { no_quote: true } : {}),
             finding,
-            status: STATUSES.find(s => s === v.status) ?? 'unclear',
+            status: status === 'met' && (missing.length > 0 || noQuote) ? 'unclear' : status,
             assessment: typeof v.assessment === 'string' ? v.assessment.trim() : '',
         });
     }
     return criterionItems(items).flatMap(i => byKey.get(i.key) ?? []);
+}
+
+/** 根拠となる記述が見つからなかった要素の名前。found が true と明示されていないものは、無いとみなす。 */
+function missingRequirements(raw: unknown): string[] {
+    if (!Array.isArray(raw)) return [];
+    return (raw as unknown[]).flatMap(value => {
+        const r = (value ?? {}) as Record<string, unknown>;
+        const name = typeof r.requirement === 'string' ? r.requirement.trim() : '';
+        return name && r.found !== true ? [name] : [];
+    });
 }
 
 /** 根拠を項目ごとにまとめる。説明の無い項目の根拠と、項目の無い根拠は rest に入れる。 */

@@ -838,6 +838,12 @@ body {
     color: #555;
 }
 
+/* 根拠が見つからなかった要素・引用の無い項目 */
+.ft-finding-missing {
+    color: #a33a00;
+    font-weight: 600;
+}
+
 /* アノテーションカード */
 .ft-annotation-card {
     border: 1px solid #eee;

@@ -175,7 +175,8 @@ export async function judgeFulltext(
         { inline_data: { mime_type: 'application/pdf', data: base64 } },
     ];
 
-    const normalize = (raw: FulltextJudgeOutput) => normalizeJudgeOutput(raw, withCriterionFindings ? reasonItems : null);
+    const normalize = (raw: FulltextJudgeOutput, truncated = false) =>
+        normalizeJudgeOutput(raw, withCriterionFindings ? reasonItems : null, truncated);
     try {
         const { result, usageMetadata, responseMetadata } = await callGeminiApiWithParts<FulltextJudgeOutput>(
             parts,
@@ -189,7 +190,7 @@ export async function judgeFulltext(
         const recovered = salvageTruncatedFulltextJudge(err.partialText ?? '');
         if (!recovered) throw err;
         return {
-            output: normalize(recovered),
+            output: normalize(recovered, true),
             usageMetadata: err.usageMetadata ?? {
                 promptTokenCount: 0, candidatesTokenCount: 0, thoughtsTokenCount: 0,
                 totalTokenCount: 0, cachedInputTokens: 0,
@@ -203,10 +204,12 @@ export async function judgeFulltext(
 /**
  * 出力を軽く正規化する（範囲外確率のクランプ、evidence の page を整数化等）。
  * @param findingItems 項目ごとの説明を頼んだときの理由リスト。頼んでいなければ null
+ * @param truncated 引用が途中で打ち切られたか。このときは「引用が無い項目」を判断しない
  */
 function normalizeJudgeOutput(
     raw: FulltextJudgeOutput,
-    findingItems: readonly ExcludeReasonItem[] | null
+    findingItems: readonly ExcludeReasonItem[] | null,
+    truncated: boolean
 ): FulltextJudgeOutput {
     const criterionKeys = new Set(findingItems ? criterionItems(findingItems).map(i => i.key) : []);
     const prob = typeof raw.include_probability === 'number'
@@ -219,6 +222,7 @@ function normalizeJudgeOutput(
         polarity: e.polarity === 'exclude' ? 'exclude' as const : (e.polarity === 'include' ? 'include' as const : undefined),
         ...(e.criterion && criterionKeys.has(e.criterion) ? { criterion: e.criterion } : {}),
     })) : [];
+    const quoted = truncated ? null : new Set(evidence.flatMap(e => e.criterion && e.quote.trim() ? [e.criterion] : []));
     const decision: FulltextJudgeOutput['decision'] =
         raw.decision === 'include' || raw.decision === 'exclude' || raw.decision === 'maybe'
             ? raw.decision
@@ -228,7 +232,7 @@ function normalizeJudgeOutput(
         include_probability: prob,
         reason: typeof raw.reason === 'string' ? raw.reason : '',
         exclude_reason_category: raw.exclude_reason_category,
-        ...(findingItems ? { criterion_findings: normalizeCriterionFindings(raw.criterion_findings, findingItems) } : {}),
+        ...(findingItems ? { criterion_findings: normalizeCriterionFindings(raw.criterion_findings, findingItems, quoted) } : {}),
         evidence,
     };
 }
@@ -258,4 +262,4 @@ function bytesToBase64(bytes: Uint8Array): string {
 
 export const FULLTEXT_PROMPT_VERSION = 'fulltext-v2.0.0';
 /** 項目ごとの説明を付けた実行の版。 */
-export const FULLTEXT_FINDINGS_PROMPT_VERSION = 'fulltext-v2.1.0-findings';
+export const FULLTEXT_FINDINGS_PROMPT_VERSION = 'fulltext-v2.2.0-findings';

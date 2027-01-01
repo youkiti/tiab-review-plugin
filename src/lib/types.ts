@@ -347,6 +347,10 @@ export interface FulltextCriterionFinding {
     criterion: string;
     /** 実行時の項目名（リストを変えた後も、当時の見出しで出す） */
     label?: string;
+    /** 基準が求める要素のうち、AI が本文に根拠となる記述を見つけられなかったもの */
+    missing?: string[];
+    /** この項目に結びつく引用が 1 件も無い */
+    no_quote?: boolean;
     finding: string;
     status: CriterionStatus;
     assessment: string;

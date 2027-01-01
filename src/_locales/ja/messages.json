@@ -4951,6 +4951,12 @@
   "ftPage_findingNotMet": {
     "message": "合わない"
   },
+  "ftPage_findingMissing": {
+    "message": "本文に記述が見つからない: $1"
+  },
+  "ftPage_findingNoQuote": {
+    "message": "この項目の根拠の引用なし"
+  },
   "ftPage_findingUnclear": {
     "message": "決められない"
   },

@@ -37,6 +37,26 @@ test('出力は項目の並びにそろえ、未知の項目・重複・空の�
     assert.deepEqual(normalizeCriterionFindings(undefined, pcc), []);
 });
 
+test('根拠の無い要素が残る項目と、引用の無い項目は、met と答えても unclear に下げる', () => {
+    const f = (criterion: string, requirements: unknown, status = 'met') => ({ criterion, requirements, finding: 'x', status, assessment: '' });
+    const raw = [
+        f('population', [{ requirement: '成人', found: true }]),
+        f('concept', [{ requirement: '語りを聴く', found: true }, { requirement: ' 語りの再構築 ', found: false }, { requirement: '共有' }, { found: false }]),
+        f('context', []),
+        f('source_type', [{ requirement: '原著', found: false }], 'not_met'),
+    ];
+    const view = (quoted: Set<string> | null) => normalizeCriterionFindings(raw, pcc, quoted)
+        .map(x => [x.criterion, x.status, x.missing, x.no_quote]);
+    assert.deepEqual(view(new Set(['population', 'concept'])), [
+        ['population', 'met', undefined, undefined],
+        ['concept', 'unclear', ['語りの再構築', '共有'], undefined],
+        ['context', 'unclear', undefined, true],
+        ['source_type', 'not_met', ['原著'], true],
+    ]);
+    // 引用が打ち切られたときは、引用の有無では下げない
+    assert.deepEqual(view(null)[2], ['context', 'met', undefined, undefined]);
+});
+
 test('空欄と初期値のままのプロンプトだけを、基準なしとみなす', () => {
     assert.equal(lacksScreeningCriteria('  '), true);
     assert.equal(lacksScreeningCriteria(`${DEFAULT_SCREENING_PROMPT}\n`), true);

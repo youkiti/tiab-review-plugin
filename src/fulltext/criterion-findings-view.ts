@@ -45,6 +45,11 @@ export function renderCriterionGroups(
         section.className = 'ft-finding';
         appendDiv(section, 'ft-finding-head', criterionName(finding.criterion, findings));
         appendDiv(section, 'ft-finding-text', finding.finding);
+        // 「AI が見つけられなかった」という本文側の事実なので、Blind 中も出す
+        for (const name of finding.missing ?? []) {
+            appendDiv(section, 'ft-finding-missing', t('ftPage_findingMissing', [name]));
+        }
+        if (finding.no_quote) appendDiv(section, 'ft-finding-missing', t('ftPage_findingNoQuote'));
         if (showAssessment) {
             appendDiv(section, 'ft-finding-assessment',
                 [statusLabel(finding.status), finding.assessment].filter(Boolean).join(': '));

@@ -12,6 +12,11 @@ Bugs that affected decisions, numbers, or what is reported in Methods are listed
 
 ## 未リリース
 
+### AI 判定に影響する変更 / Changes that affect AI screening
+
+- 全文の AI 判定の「項目ごとの説明」で、根拠の無いことをはっきり示すようにした。基準が求める要素ごとに、本文に直接の記述があるかを AI に答えさせ、無い要素は「本文に記述が見つからない」と表示する。根拠の無い要素が残る項目や、引用が 1 件も無い項目は、AI が「合う」と答えても「決められない」にする。「見つからない」は AI が見つけられなかったという意味で、本文に無いことの証明ではない。オンの実行のプロンプトの版は `fulltext-v2.2.0-findings`。オフの実行のプロンプトは変えていない。
+  "Also explain each criterion" in full-text AI screening now states plainly when support is missing. The AI reports, for each element a criterion requires, whether the paper states it directly, and missing elements are shown as "No statement found in the paper". A criterion with a missing element, or with no supporting quote, is shown as "Unclear" even if the AI answered "Met". "Not found" means the AI did not find it, not that the paper lacks it. Runs with the option on are recorded as `fulltext-v2.2.0-findings`. The prompt for runs with the option off is unchanged.
+
 ### 画面 / Interface
 
 - 担当セットの作成から AI の判定の確定まで、レビュー内検証の案内を更新した。比較の対象、合格時の見落とし率と人の組み入れ件数、キー開封のタイミング、検証結果の記録と上書き、手動タブでの絞り込み方を明記した。AI 判定には影響しない。
