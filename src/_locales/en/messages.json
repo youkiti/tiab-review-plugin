@@ -4954,6 +4954,12 @@
   "ftPage_findingMissing": {
     "message": "No statement found in the paper: $1"
   },
+  "ftPage_findingQuoted": {
+    "message": "Quoted: $1"
+  },
+  "ftPage_findingUnverified": {
+    "message": "Quote could not be matched to the paper: $1"
+  },
   "ftPage_findingNoQuote": {
     "message": "No supporting quote for this criterion"
   },

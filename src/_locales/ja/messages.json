@@ -4954,6 +4954,12 @@
   "ftPage_findingMissing": {
     "message": "本文に記述が見つからない: $1"
   },
+  "ftPage_findingQuoted": {
+    "message": "引用あり: $1"
+  },
+  "ftPage_findingUnverified": {
+    "message": "引用を本文と照合できない: $1"
+  },
   "ftPage_findingNoQuote": {
     "message": "この項目の根拠の引用なし"
   },

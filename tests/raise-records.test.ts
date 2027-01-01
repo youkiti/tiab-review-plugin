@@ -161,7 +161,7 @@ test('既定の送信全文と版のハッシュを固定する', async () => {
     };
     const expected: Record<string, string> = {
         gemini: '251df3814404', openrouter: 'f040bcc36b02', structured: 'bff263217364',
-        typesafe: '3945a6413efc', geminiDecision: 'a5ac2d0da4ca', fulltext: '0fc39788a3e1', fulltextFindings: '7a1c4790c863',
+        typesafe: '3945a6413efc', geminiDecision: 'a5ac2d0da4ca', fulltext: '0fc39788a3e1', fulltextFindings: 'dd3485a14e89',
         fulltextGeminiDecision: '5c9ce2b8f8d8', fulltextTypesafe: '2d87210d3d12',
     };
     const actual: Record<string, string> = {};
