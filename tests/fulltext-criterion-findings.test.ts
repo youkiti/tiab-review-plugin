@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXCLUDE_REASON_PRESETS } from '../src/lib/exclude-reason-config';
-import { criterionFindingsPrompt, criterionItems, criterionLabel, groupByCriterion, normalizeCriterionFindings } from '../src/lib/fulltext-criterion-findings';
+import { criterionFindingsPrompt, criterionItems, criterionLabel, groupByCriterion, isPrereadOnly, normalizeCriterionFindings } from '../src/lib/fulltext-criterion-findings';
 import { buildFulltextPrompt, judgeFulltext } from '../src/lib/gemini-fulltext';
 import { buildPromptFromReviewCriteria, DEFAULT_SCREENING_PROMPT, lacksScreeningCriteria } from '../src/lib/prompt-templates';
 import { DEFAULT_MODEL_CONFIG } from '../src/lib/gemini-api';
@@ -14,6 +14,11 @@ test('項目は重複と末尾の受け皿を除き、ラベルから不適合�
     assert.deepEqual(criterionItems(pcc).map(i => criterionLabel(i.key, pcc)), ['Population', 'Concept', 'Context', '文献タイプ']);
     assert.equal(criterionLabel('source_type', pcc, 'en'), 'Source type');
     assert.equal(criterionLabel('r9', pcc), 'r9');
+});
+
+test('pending の AI 行だけを、判定の無い下読みとして扱う', () => {
+    assert.equal(isPrereadOnly({ decision: 'pending' }), true);
+    for (const decision of ['include', 'exclude', 'maybe']) assert.equal(isPrereadOnly({ decision }), false);
 });
 
 test('説明を頼まないときの文面は変えず、頼むと末尾に足す', () => {

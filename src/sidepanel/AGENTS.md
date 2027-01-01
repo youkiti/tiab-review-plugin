@@ -181,6 +181,7 @@
    - **項目ごとの説明**（オプション、既定オフ、生成型 Gemini のみ）: `src/lib/fulltext-criterion-findings.ts`。
      除外理由リストの項目ごとに `finding`（本文の記述の要約）と `status` / `assessment`（基準に照らした評価）を書かせる。
      評価は結論を推測させるので、全文の判定ページでは AI 判定の開示中（`session.aiReveal`）だけ DOM に入れる。共有設定が `full` でも Blind 中は出さない（`src/fulltext/criterion-findings-view.ts`）。
+     `decision` が `pending` の AI 行は下読みだけの結果として扱い（`isPrereadOnly`）、開示中も組入確率・評価・組入/除外の色分けを出さない。
      オンの版は `FULLTEXT_FINDINGS_PROMPT_VERSION`。オフの文面は変えない（ハッシュを `tests/raise-records.test.ts` が固定）
    - **基準なしの実行の警告**: プロンプト欄が空か初期値のまま（`lacksScreeningCriteria`）なら、実行の前に確認する
    - **UI**: フルテキストタブを3分割（候補リスト / **AI判定** / 判定後レビュー）。AI判定タブは**一括処理専用**

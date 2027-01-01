@@ -14,6 +14,8 @@ Bugs that affected decisions, numbers, or what is reported in Methods are listed
 
 ### 画面 / Interface
 
+- 全文の判定ページで、組み入れ・除外を判定していない（`pending` の）AI の下読みに、「組入確率 0%」「合う・合わない」「組入根拠・除外根拠」を出さないようにした。代わりに「AIの下読み（組み入れ・除外は判定していません）」と表示する。アプリで実行した AI 判定の表示と集計は変わらない。
+  The full-text page no longer shows "Include probability 0%", "Met / Not met" or "Inclusion / Exclusion evidence" for AI pre-reads that carry no include/exclude decision (`pending`). It shows "AI pre-read (no include/exclude decision)" instead. The display and aggregation of AI decisions run in the app are unchanged.
 - 担当セットの作成から AI の判定の確定まで、レビュー内検証の案内を更新した。比較の対象、合格時の見落とし率と人の組み入れ件数、キー開封のタイミング、検証結果の記録と上書き、手動タブでの絞り込み方を明記した。AI 判定には影響しない。
   Updated the guidance on within-review validation from assignment setup through AI decision confirmation. It explains which references are compared, shows the miss rate and human inclusion count when the criterion is met, and covers when to open the key, how results are recorded and overwritten, and how to filter in the Manual tab. AI screening is unaffected.
 - 同じ Run を分けて実行した直後や失敗分の再試行直後に、閾値の欄の比較と Include / Exclude の件数の見込みが最後の回だけで計算されていた。Run 全体で表示するように直した（既知の不具合 KI-009）。AI 判定や保存済みの検証結果には影響しない。

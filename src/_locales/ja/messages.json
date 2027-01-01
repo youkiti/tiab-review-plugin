@@ -4776,6 +4776,9 @@
       }
     }
   },
+  "ftPage_aiSummaryPreread": {
+    "message": "AIの下読み（組み入れ・除外は判定していません）"
+  },
   "ftPage_includeProbTitle": {
     "message": "組入確率 $1%",
     "placeholders": {
